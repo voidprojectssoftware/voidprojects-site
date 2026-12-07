@@ -1,0 +1,61 @@
+/* Sandra Kelly Interior Design's "Cream and Brass" design system, from
+   sandrakellyinteriordesign-website src/design/systems/cream-and-brass/index.ts (main
+   c52a77c), each color measured there from her 2026 graphics: the cream ground (#f7f1ea)
+   and raised cream (#ede0d6), the near-black ink (#35302c), the brown secondary text
+   (#6b5a48), the tan rule (#c6b1a2) and the brass (#7f6144). Square corners, as the
+   system's 0px radius. Light only: the system has no dark mode. Playfair Display is that
+   system's own self-hosted face (SIL OFL, public/fonts/), declared by page.svelte from the
+   page URL, because a font URL in this file would carry the offer id into the CSS. */
+@import 'tailwindcss' source('.');
+@source not './public';
+
+:root {
+	--sk-ground: #f7f1ea;
+	--sk-raised: #ede0d6;
+	--sk-ink: #35302c;
+	--sk-muted: #6b5a48;
+	--sk-rule: #c6b1a2;
+	--sk-brass: #7f6144;
+	--sk-display: 'Playfair Display', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+	--sk-body: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+	--offer-bg: var(--sk-ground);
+	--offer-fg: var(--sk-ink);
+	--offer-muted: var(--sk-muted);
+	--offer-surface: #fffdfa;
+	--offer-border: var(--sk-rule);
+	--offer-accent: var(--sk-ink);
+	--offer-accent-fg: var(--sk-ground);
+	--offer-good: #2f6b3a;
+	--offer-warn: #7f6144;
+	--offer-bad: #8a2f24;
+	--offer-radius: 0px;
+	--offer-callout: var(--sk-ink);
+	color-scheme: light;
+}
+
+body {
+	margin: 0;
+	background: var(--offer-bg);
+	color: var(--offer-fg);
+	font-family: var(--sk-body);
+	font-size: 1.0625rem;
+	line-height: 1.6;
+}
+
+h1,
+h2 {
+	font-family: var(--sk-display);
+	font-weight: 400;
+	letter-spacing: -0.01em;
+	line-height: 1.08;
+}
+
+h2 {
+	margin-bottom: 0.75rem;
+	font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+}
+
+/* 44px tap targets for the plan picker's Monthly / Annual toggle on this page. */
+:root .toggle button[role='radio'] {
+	min-height: 2.75rem;
+}
