@@ -1,0 +1,69 @@
+/* Bloque, the system the client's preview is drawn in (tramitesyserviciosaduanales-website
+   ADR 0013; tokens from src/design/systems/bloque/index.ts at main 49e03c6, each measured
+   from the logo in docs/discovery/atlas/brand.md): the logo's blue, its light blue and
+   white, and nothing else. Solid blocks and full-width bands, heavy type directly on them,
+   square corners, no gray. Blue on white is 10.5:1 and blue on the light blue 5.68:1, the
+   pair the logo sets itself. Archivo is the system's one face, self-hosted from the
+   client's system files (SIL OFL, beside it in public/fonts/), declared by page.svelte
+   from the page URL, because a font URL in this file would carry the offer id into the
+   CSS. The pass and fail tones are this page's own. */
+@import 'tailwindcss' source('.');
+@source not './public';
+
+:root {
+	--tsa-blue: #003897;
+	--tsa-light: #9fc4df;
+	--tsa-white: #ffffff;
+	--tsa-face: 'Archivo', 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+	--offer-bg: var(--tsa-white);
+	--offer-fg: var(--tsa-blue);
+	--offer-muted: var(--tsa-blue);
+	--offer-surface: var(--tsa-white);
+	--offer-border: var(--tsa-blue);
+	--offer-accent: var(--tsa-blue);
+	--offer-accent-fg: var(--tsa-white);
+	--offer-good: #1f6b2a;
+	--offer-warn: #7a4d00;
+	--offer-bad: #a3202b;
+	--offer-radius: 0px;
+	--offer-callout: var(--tsa-blue);
+	--offer-link: var(--tsa-blue);
+	color-scheme: light;
+}
+
+body {
+	margin: 0;
+	background: var(--offer-bg);
+	color: var(--offer-fg);
+	font-family: var(--tsa-face);
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+	font-family: var(--tsa-face);
+	font-weight: 800;
+	letter-spacing: -0.025em;
+	line-height: 1.02;
+}
+
+h2 {
+	margin: 0 0 0.75rem;
+	font-size: clamp(1.9rem, 1.2rem + 3.2vw, 3rem);
+}
+
+a {
+	color: var(--tsa-blue);
+}
+
+/* 44px tap targets for the plan picker's Monthly / Annual toggle on this page, and square
+   corners on it: the shared block rounds the toggle whatever --offer-radius says. */
+:root .toggle[role='radiogroup'],
+:root .toggle button[role='radio'] {
+	border-radius: 0;
+}
+:root .toggle button[role='radio'] {
+	min-height: 2.75rem;
+}

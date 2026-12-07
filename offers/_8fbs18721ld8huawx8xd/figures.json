@@ -1,0 +1,678 @@
+{
+	"current": "https://tramitesyserviciosaduanales.com/",
+	"preview": "https://tramitesyserviciosaduanales-website.pages.dev/",
+	"comparison": {
+		"es": "https://tramitesyserviciosaduanales-website.pages.dev/site-comparison/",
+		"en": "https://tramitesyserviciosaduanales-website.pages.dev/site-comparison/en/"
+	},
+	"pages": 16,
+	"source": {
+		"commit": "49e03c6",
+		"audit": "docs/discovery/seo-audit/2026-12-06-comparison/result.json",
+		"liveFacts": "docs/discovery/aeo/2026-12-06-live/result.json",
+		"launchFacts": "docs/discovery/aeo/2026-12-06-launch/result.json",
+		"geoctlLive": "docs/discovery/aeo/2026-12-06-live/geoctl-live.json",
+		"geoctlLaunch": "docs/discovery/aeo/2026-12-06-launch/geoctl-launch.json",
+		"observations": "docs/discovery/atlas/observations.md"
+	},
+	"atlas": [
+		{
+			"id": "noPhoneMenu",
+			"item": 4,
+			"record": "On a phone, the English site has no menu, and its one header button does nothing.",
+			"state": "fixed"
+		},
+		{
+			"id": "noWayBack",
+			"item": 2,
+			"record": "There is no way back from English to Spanish.",
+			"state": "fixed"
+		},
+		{
+			"id": "differentServices",
+			"item": 5,
+			"record": "The two languages describe different services.",
+			"state": "partly"
+		},
+		{
+			"id": "nothingForSearch",
+			"item": 13,
+			"record": "No meta description, no Open Graph tags and no structured data on any of the 17 pages.",
+			"state": "fixed"
+		},
+		{
+			"id": "deadLink",
+			"item": 8,
+			"record": "The membership line points at a dead address.",
+			"state": "partly"
+		},
+		{
+			"id": "stockPhotographs",
+			"item": 16,
+			"record": "Every photograph is stock, and none shows the firm.",
+			"state": "same"
+		}
+	],
+	"es": {
+		"sides": {
+			"before": "Sitio actual",
+			"after": "Sitio nuevo"
+		},
+		"verdict": {
+			"better": "Mejor el nuevo",
+			"same": "Igual",
+			"worse": "Mejor el actual"
+		},
+		"lead": "Medimos 16 páginas de su sitio actual (8 en español y 8 en inglés) y las mismas 16 del sitio nuevo, con las mismas herramientas. Cada cifra de esta página sale de esas mediciones, que están guardadas; ninguna se escribió a mano. Donde su sitio actual está igual o mejor, también lo decimos.",
+		"glance": {
+			"lead": "Cada cifra es el promedio de las 16 páginas, medidas en el perfil de teléfono.",
+			"cards": [
+				{
+					"id": "performance",
+					"title": "Rendimiento en teléfono",
+					"before": "64",
+					"after": "100",
+					"verdict": "better",
+					"note": "Puntuación de Lighthouse, de 0 a 100, en un teléfono de gama media con conexión lenta. Más alto es mejor."
+				},
+				{
+					"id": "lcpSeconds",
+					"title": "Segundos hasta ver el contenido principal",
+					"before": "12.2",
+					"after": "1.6",
+					"verdict": "better",
+					"note": "Lo que tarda en aparecer lo más grande de la primera pantalla. Menos es mejor. Google considera bueno menos de 2.5 segundos: lo cumplen 0 de 16 páginas del sitio actual y 16 de 16 del nuevo."
+				},
+				{
+					"id": "kilobytes",
+					"title": "Peso de una página, en KB",
+					"before": "3,083",
+					"after": "120",
+					"verdict": "better",
+					"note": "Lo que un teléfono descarga para mostrarla, y lo que consume del plan de datos de quien la visita. El sitio nuevo pesa unas 26 veces menos."
+				},
+				{
+					"id": "requests",
+					"title": "Archivos que pide una página",
+					"before": "82",
+					"after": "9",
+					"verdict": "better",
+					"note": "Cada archivo es una ida y vuelta al servidor. Menos es mejor."
+				},
+				{
+					"id": "accessibility",
+					"title": "Accesibilidad",
+					"before": "94",
+					"after": "100",
+					"verdict": "better",
+					"note": "Puntuación de Lighthouse, de 0 a 100. Es un piso: no prueba si una persona puede usar el menú."
+				},
+				{
+					"id": "seo",
+					"title": "Bases para buscadores",
+					"before": "88",
+					"after": "100",
+					"verdict": "better",
+					"note": "Puntuación de Lighthouse, de 0 a 100. Mide lo básico, no la posición en Google."
+				},
+				{
+					"id": "bestPractices",
+					"title": "Buenas prácticas",
+					"before": "87",
+					"after": "100",
+					"verdict": "better",
+					"note": "Puntuación de Lighthouse, de 0 a 100: seguridad, errores del navegador, imágenes bien servidas."
+				},
+				{
+					"id": "cls",
+					"title": "Saltos de la página al cargar",
+					"before": "0.000",
+					"after": "0.000",
+					"verdict": "same",
+					"note": "Cero es una página que no se mueve mientras carga. Menos es mejor; Google considera bueno hasta 0.1."
+				},
+				{
+					"id": "blockingMs",
+					"title": "Milisegundos sin responder al toque",
+					"before": "177",
+					"after": "0",
+					"verdict": "better",
+					"note": "El tiempo en que la página está ocupada cargando y no atiende a quien la toca. Menos es mejor."
+				}
+			]
+		},
+		"checks": [
+			{
+				"id": "described",
+				"group": "search",
+				"title": "Páginas con descripción para los resultados de búsqueda",
+				"before": "0 de 16",
+				"after": "16 de 16",
+				"verdict": "better"
+			},
+			{
+				"id": "uniqueTitles",
+				"group": "search",
+				"title": "Páginas que comparten su título con otra",
+				"before": "2",
+				"after": "0",
+				"verdict": "better"
+			},
+			{
+				"id": "titleFits",
+				"group": "search",
+				"title": "Páginas cuyo título cabe entero en un resultado de búsqueda",
+				"before": "14 de 16",
+				"after": "12 de 16",
+				"verdict": "worse"
+			},
+			{
+				"id": "oneH1",
+				"group": "search",
+				"title": "Páginas con un solo encabezado principal",
+				"before": "14 de 16",
+				"after": "16 de 16",
+				"verdict": "better"
+			},
+			{
+				"id": "inOrder",
+				"group": "search",
+				"title": "Páginas con los encabezados en orden, sin saltos de nivel",
+				"before": "8 de 16",
+				"after": "16 de 16",
+				"verdict": "better"
+			},
+			{
+				"id": "structured",
+				"group": "search",
+				"title": "Páginas con datos estructurados que dicen qué es la empresa",
+				"before": "0 de 16",
+				"after": "16 de 16",
+				"verdict": "better"
+			},
+			{
+				"id": "shareCard",
+				"group": "search",
+				"title": "Páginas con tarjeta completa al compartir el enlace",
+				"before": "0 de 16",
+				"after": "16 de 16",
+				"verdict": "better"
+			},
+			{
+				"id": "canonical",
+				"group": "search",
+				"title": "Páginas con dirección canónica",
+				"before": "16 de 16",
+				"after": "16 de 16",
+				"verdict": "same"
+			},
+			{
+				"id": "alternates",
+				"group": "search",
+				"title": "Páginas que nombran su versión en otro idioma",
+				"before": "16 de 16",
+				"after": "16 de 16",
+				"verdict": "same"
+			},
+			{
+				"id": "indexable",
+				"group": "search",
+				"title": "Páginas que un buscador puede listar",
+				"before": "16 de 16",
+				"after": "16 de 16",
+				"verdict": "same"
+			},
+			{
+				"id": "missingAlt",
+				"group": "search",
+				"title": "Imágenes sin texto alternativo",
+				"before": "0",
+				"after": "0",
+				"verdict": "same"
+			},
+			{
+				"id": "brokenLinks",
+				"group": "search",
+				"title": "Enlaces internos rotos",
+				"before": "0",
+				"after": "0",
+				"verdict": "same"
+			},
+			{
+				"id": "sitemap",
+				"group": "search",
+				"title": "Mapa del sitio",
+				"before": "Sí, con 20 direcciones",
+				"after": "Sí, con 33 direcciones",
+				"verdict": "same"
+			},
+			{
+				"id": "notFound",
+				"group": "search",
+				"title": "Respuesta a una dirección que no existe",
+				"before": "404",
+				"after": "404",
+				"verdict": "same"
+			},
+			{
+				"id": "axePhonePages",
+				"group": "access",
+				"title": "Páginas con alguna falla en teléfono",
+				"before": "16",
+				"after": "0",
+				"verdict": "better"
+			},
+			{
+				"id": "axePhoneNodes",
+				"group": "access",
+				"title": "Elementos con falla en teléfono, en total",
+				"before": "44",
+				"after": "0",
+				"verdict": "better"
+			},
+			{
+				"id": "axeDesktopNodes",
+				"group": "access",
+				"title": "Elementos con falla en computadora, en total",
+				"before": "23",
+				"after": "0",
+				"verdict": "better"
+			},
+			{
+				"id": "skipLink",
+				"group": "access",
+				"title": "Páginas con un enlace que salta al contenido y funciona",
+				"before": "4 de 4",
+				"after": "4 de 4",
+				"verdict": "same"
+			},
+			{
+				"id": "noIndicator",
+				"group": "access",
+				"title": "Paradas del teclado sin indicador visible",
+				"before": "23",
+				"after": "0",
+				"verdict": "better"
+			},
+			{
+				"id": "invisibleStops",
+				"group": "access",
+				"title": "Paradas del teclado en elementos que no se ven",
+				"before": "30",
+				"after": "0",
+				"verdict": "better"
+			}
+		],
+		"agents": {
+			"lead": "Cada vez más personas le preguntan a un asistente en vez de buscar. Tomamos 73 datos que su sitio actual publica sobre la empresa (nombre, teléfonos, dirección, servicios) y contamos, página por página, cuántos puede recuperar un programa por cada vía, en las 16 páginas de cada sitio. Son los datos que su sitio publica hoy; nadie de la empresa los ha confirmado todavía.",
+			"channels": [
+				{
+					"id": "a",
+					"title": "Datos estructurados",
+					"note": "Una ficha de la empresa escrita para programas (JSON-LD), dentro de la página.",
+					"before": "0 de 226 (0 %)",
+					"after": "146 de 226 (65 %)",
+					"verdict": "better"
+				},
+				{
+					"id": "b",
+					"title": "Texto de la página",
+					"note": "Lo que queda al leer la página sin ejecutar nada, como lo hace un rastreador.",
+					"before": "210 de 226 (93 %)",
+					"after": "217 de 226 (96 %)",
+					"verdict": "better"
+				},
+				{
+					"id": "c",
+					"title": "Versión para asistentes",
+					"note": "Un archivo llms.txt y una copia en texto plano de cada página.",
+					"before": "No existe",
+					"after": "210 de 226 (93 %)",
+					"verdict": "better"
+				},
+				{
+					"id": "d",
+					"title": "Un modelo de IA que solo ve la página",
+					"note": "Se le hacen preguntas sobre la empresa y se cuenta lo que responde bien.",
+					"before": "208 de 226 (92 %)",
+					"after": "214 de 226 (95 %)",
+					"verdict": "better"
+				}
+			],
+			"missed": "Lo que el texto del sitio nuevo deja fuera, a propósito: el número de Estados Unidos en las páginas en inglés (su sitio actual lo publica solo en español, y el nuevo espera a que usted diga de quién es) y los «más de 36 años» del fundador (una cuenta que quedó detenida en 2021; el sitio nuevo dice desde qué año trabajó y no repite la cifra).",
+			"geoctl": {
+				"title": "Puntuación de geoctl",
+				"lead": "geoctl es una herramienta ajena a nosotros que califica qué tan legible es un sitio para rastreadores de IA. En su sitio actual revisó 3 páginas, el máximo que nos permitimos pedirle a su servidor; en el nuevo, 20.",
+				"before": "48 de 100",
+				"after": "90 de 100",
+				"verdict": "better"
+			},
+			"refusedBefore": [
+				"geoctl se presenta con el nombre de 7 rastreadores. En su sitio actual, a CCBot, el rastreador de Common Crawl, el servidor le respondió con el código 406, un rechazo, en 3 de las 3 páginas probadas; los demás recibieron la página."
+			],
+			"answeredAfter": ["En el sitio nuevo los 7 recibieron las 20 páginas probadas."],
+			"caveat": "El sitio nuevo se probó en una copia servida en nuestra máquina. Lo que responda el alojamiento definitivo a cada rastreador se mide al publicar."
+		},
+		"method": [
+			"Lighthouse 13.6.0 en su perfil de teléfono (un teléfono de gama media con conexión 4G lenta, simulados) y axe-core 4.14.0 contra WCAG 2.2 A y AA, en un navegador Chromium con el perfil de iPhone 15 y a 1280 x 800 píxeles.",
+			"Los dos sitios se midieron el 6 de diciembre de 2026; el nuevo, en la versión 25afbb9 del código, construida como quedará el día de la publicación.",
+			"Para no cargar su servidor, Lighthouse midió cada página de su sitio actual 1 vez, salvo 2 de las 16, que midió 3 veces para tomar la mediana. Cada página del sitio nuevo se midió 3 veces y se tomó la mediana. Una sola medición varía más que una mediana: lea las cifras de su sitio actual con ese margen.",
+			"Por la misma razón, la revisión en computadora y con teclado se hizo en 4 páginas de cada sitio, y en su sitio actual Lighthouse no se corrió en su perfil de computadora.",
+			"Su sitio actual se midió por internet, donde vive. El sitio nuevo se midió en una copia servida desde nuestra propia máquina, porque todavía no está publicado; Lighthouse simula la misma conexión lenta para los dos, pero el servidor del sitio nuevo respondió sin la distancia de una red real. El peso y el número de archivos no dependen de eso. Los tiempos del sitio nuevo se medirán otra vez en su alojamiento definitivo.",
+			"Los datos de la empresa se buscaron en la página tal como la entrega el servidor, sin ejecutar programas. El modelo de IA fue claude-opus-5-5, 3 veces por página, y se cuenta el promedio.",
+			"geoctl 0.1.0: 3 páginas de su sitio actual y 20 del nuevo, sin evaluación con modelo.",
+			"No se midió la posición en Google, ni un lector de pantalla real, ni Safari, ni la velocidad para alguien en El Salvador: son pruebas de laboratorio, iguales para los dos sitios."
+		]
+	},
+	"en": {
+		"sides": {
+			"before": "Current site",
+			"after": "New site"
+		},
+		"verdict": {
+			"better": "New site better",
+			"same": "Equal",
+			"worse": "Current site better"
+		},
+		"lead": "We measured 16 pages of your current site (8 in Spanish and 8 in English) and the same 16 on the new site, with the same tools. Every figure on this page comes from those measurements, which are on file; none was typed by hand. Where your current site is equal or better, we say that too.",
+		"glance": {
+			"lead": "Each figure is the average over the 16 pages, measured on the phone profile.",
+			"cards": [
+				{
+					"id": "performance",
+					"title": "Performance on a phone",
+					"before": "64",
+					"after": "100",
+					"verdict": "better",
+					"note": "Lighthouse score, 0 to 100, on a mid-range phone with a slow connection. Higher is better."
+				},
+				{
+					"id": "lcpSeconds",
+					"title": "Seconds until the main content shows",
+					"before": "12.2",
+					"after": "1.6",
+					"verdict": "better",
+					"note": "How long the largest thing on the first screen takes to appear. Lower is better. Google counts under 2.5 seconds as good: 0 of 16 pages of the current site meet it, and 16 of 16 of the new one."
+				},
+				{
+					"id": "kilobytes",
+					"title": "Weight of a page, in KB",
+					"before": "3,083",
+					"after": "120",
+					"verdict": "better",
+					"note": "What a phone downloads to show it, and what it takes from a visitor's data plan. The new site weighs about 26 times less."
+				},
+				{
+					"id": "requests",
+					"title": "Files a page asks for",
+					"before": "82",
+					"after": "9",
+					"verdict": "better",
+					"note": "Each file is a round trip to the server. Fewer is better."
+				},
+				{
+					"id": "accessibility",
+					"title": "Accessibility",
+					"before": "94",
+					"after": "100",
+					"verdict": "better",
+					"note": "Lighthouse score, 0 to 100. It is a floor: it does not test whether a person can use the menu."
+				},
+				{
+					"id": "seo",
+					"title": "Search basics",
+					"before": "88",
+					"after": "100",
+					"verdict": "better",
+					"note": "Lighthouse score, 0 to 100. It measures the basics, not where the site ranks on Google."
+				},
+				{
+					"id": "bestPractices",
+					"title": "Best practices",
+					"before": "87",
+					"after": "100",
+					"verdict": "better",
+					"note": "Lighthouse score, 0 to 100: security, browser errors, images served well."
+				},
+				{
+					"id": "cls",
+					"title": "How much the page jumps while loading",
+					"before": "0.000",
+					"after": "0.000",
+					"verdict": "same",
+					"note": "Zero is a page that does not move as it loads. Lower is better; Google counts up to 0.1 as good."
+				},
+				{
+					"id": "blockingMs",
+					"title": "Milliseconds not answering a tap",
+					"before": "177",
+					"after": "0",
+					"verdict": "better",
+					"note": "The time the page is busy loading and does not respond to the person touching it. Lower is better."
+				}
+			]
+		},
+		"checks": [
+			{
+				"id": "described",
+				"group": "search",
+				"title": "Pages with a description for search results",
+				"before": "0 of 16",
+				"after": "16 of 16",
+				"verdict": "better"
+			},
+			{
+				"id": "uniqueTitles",
+				"group": "search",
+				"title": "Pages that share their title with another",
+				"before": "2",
+				"after": "0",
+				"verdict": "better"
+			},
+			{
+				"id": "titleFits",
+				"group": "search",
+				"title": "Pages whose title fits whole in a search result",
+				"before": "14 of 16",
+				"after": "12 of 16",
+				"verdict": "worse"
+			},
+			{
+				"id": "oneH1",
+				"group": "search",
+				"title": "Pages with exactly one main heading",
+				"before": "14 of 16",
+				"after": "16 of 16",
+				"verdict": "better"
+			},
+			{
+				"id": "inOrder",
+				"group": "search",
+				"title": "Pages with headings in order, no level skipped",
+				"before": "8 of 16",
+				"after": "16 of 16",
+				"verdict": "better"
+			},
+			{
+				"id": "structured",
+				"group": "search",
+				"title": "Pages with structured data saying what the business is",
+				"before": "0 of 16",
+				"after": "16 of 16",
+				"verdict": "better"
+			},
+			{
+				"id": "shareCard",
+				"group": "search",
+				"title": "Pages with a complete card when the link is shared",
+				"before": "0 of 16",
+				"after": "16 of 16",
+				"verdict": "better"
+			},
+			{
+				"id": "canonical",
+				"group": "search",
+				"title": "Pages with a canonical address",
+				"before": "16 of 16",
+				"after": "16 of 16",
+				"verdict": "same"
+			},
+			{
+				"id": "alternates",
+				"group": "search",
+				"title": "Pages that name their version in another language",
+				"before": "16 of 16",
+				"after": "16 of 16",
+				"verdict": "same"
+			},
+			{
+				"id": "indexable",
+				"group": "search",
+				"title": "Pages a search engine may list",
+				"before": "16 of 16",
+				"after": "16 of 16",
+				"verdict": "same"
+			},
+			{
+				"id": "missingAlt",
+				"group": "search",
+				"title": "Images with no alternative text",
+				"before": "0",
+				"after": "0",
+				"verdict": "same"
+			},
+			{
+				"id": "brokenLinks",
+				"group": "search",
+				"title": "Broken internal links",
+				"before": "0",
+				"after": "0",
+				"verdict": "same"
+			},
+			{
+				"id": "sitemap",
+				"group": "search",
+				"title": "Sitemap",
+				"before": "Yes, with 20 addresses",
+				"after": "Yes, with 33 addresses",
+				"verdict": "same"
+			},
+			{
+				"id": "notFound",
+				"group": "search",
+				"title": "Answer to an address that does not exist",
+				"before": "404",
+				"after": "404",
+				"verdict": "same"
+			},
+			{
+				"id": "axePhonePages",
+				"group": "access",
+				"title": "Pages with any failure on a phone",
+				"before": "16",
+				"after": "0",
+				"verdict": "better"
+			},
+			{
+				"id": "axePhoneNodes",
+				"group": "access",
+				"title": "Elements failing on a phone, in total",
+				"before": "44",
+				"after": "0",
+				"verdict": "better"
+			},
+			{
+				"id": "axeDesktopNodes",
+				"group": "access",
+				"title": "Elements failing at desktop width, in total",
+				"before": "23",
+				"after": "0",
+				"verdict": "better"
+			},
+			{
+				"id": "skipLink",
+				"group": "access",
+				"title": "Pages with a skip-to-content link that works",
+				"before": "4 of 4",
+				"after": "4 of 4",
+				"verdict": "same"
+			},
+			{
+				"id": "noIndicator",
+				"group": "access",
+				"title": "Keyboard stops with no visible indicator",
+				"before": "23",
+				"after": "0",
+				"verdict": "better"
+			},
+			{
+				"id": "invisibleStops",
+				"group": "access",
+				"title": "Keyboard stops on elements that cannot be seen",
+				"before": "30",
+				"after": "0",
+				"verdict": "better"
+			}
+		],
+		"agents": {
+			"lead": "More and more people ask an assistant instead of searching. We took 73 facts your current site publishes about the business (name, telephone numbers, address, services) and counted, page by page, how many a program can recover through each channel, on the 16 pages of each site. They are the facts your site publishes today; nobody at the business has confirmed them yet.",
+			"channels": [
+				{
+					"id": "a",
+					"title": "Structured data",
+					"note": "A record of the business written for programs (JSON-LD), inside the page.",
+					"before": "0 of 226 (0%)",
+					"after": "146 of 226 (65%)",
+					"verdict": "better"
+				},
+				{
+					"id": "b",
+					"title": "The text of the page",
+					"note": "What is left when the page is read without running anything, as a crawler reads it.",
+					"before": "210 of 226 (93%)",
+					"after": "217 of 226 (96%)",
+					"verdict": "better"
+				},
+				{
+					"id": "c",
+					"title": "A version for assistants",
+					"note": "An llms.txt file and a plain-text copy of every page.",
+					"before": "Does not exist",
+					"after": "210 of 226 (93%)",
+					"verdict": "better"
+				},
+				{
+					"id": "d",
+					"title": "An AI model that sees only the page",
+					"note": "It is asked questions about the business, and what it answers correctly is counted.",
+					"before": "208 of 226 (92%)",
+					"after": "214 of 226 (95%)",
+					"verdict": "better"
+				}
+			],
+			"missed": "What the new site's text leaves out, on purpose: the United States number on the English pages (your current site publishes it in Spanish only, and the new one waits for you to say whose it is) and the founder's \"more than 36 years\" (a count that stopped in 2021; the new site says which year he worked from and does not repeat the figure).",
+			"geoctl": {
+				"title": "geoctl score",
+				"lead": "geoctl is a tool that is not ours; it scores how readable a site is to AI crawlers. On your current site it read 3 pages, the most we allowed ourselves to ask of your server; on the new one, 20.",
+				"before": "48 of 100",
+				"after": "90 of 100",
+				"verdict": "better"
+			},
+			"refusedBefore": [
+				"geoctl introduces itself under the names of 7 crawlers. On your current site the server answered CCBot, the crawler of Common Crawl, with code 406, a refusal, on 3 of the 3 pages tried; the others were given the page."
+			],
+			"answeredAfter": ["On the new site all 7 were given the 20 pages tried."],
+			"caveat": "The new site was tried on a copy served from our own machine. What the final hosting answers each crawler is measured at launch."
+		},
+		"method": [
+			"Lighthouse 13.6.0 on its phone profile (a mid-range phone on slow 4G, both simulated) and axe-core 4.14.0 against WCAG 2.2 A and AA, in a Chromium browser with the iPhone 15 profile and at 1280 x 800 pixels.",
+			"Both sites were measured on December 6, 2026; the new one at version 25afbb9 of the code, built as it will be on the day it is published.",
+			"To spare your server, Lighthouse measured each page of your current site once, except 2 of the 16, which it measured 3 times to take the median. Each page of the new site was measured 3 times, taking the median. A single measurement varies more than a median: read your current site's figures with that margin.",
+			"For the same reason, the desktop and keyboard checks were made on 4 pages of each site, and on your current site Lighthouse was not run on its desktop profile.",
+			"Your current site was measured over the internet, where it lives. The new site was measured on a copy served from our own machine, because it is not published yet; Lighthouse simulates the same slow connection for both, but the new site's server answered without the distance of a real network. Weight and the number of files do not depend on that. The new site's times will be measured again on its final hosting.",
+			"The facts about the business were looked for in the page as the server sends it, without running programs. The AI model was claude-opus-5-5, 3 times a page, and the average is counted.",
+			"geoctl 0.1.0: 3 pages of your current site and 20 of the new one, with no model evaluation.",
+			"Not measured: ranking on Google, a real screen reader, Safari, or speed for someone in El Salvador. These are laboratory tests, the same for both sites."
+		]
+	}
+}
