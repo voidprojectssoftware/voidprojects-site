@@ -79,8 +79,6 @@
 	// its per-page bars ("12.2 s").
 	const UNITS: Record<string, string> = { lcpSeconds: 's', blockingMs: 'ms', kilobytes: 'KB' };
 	const unitOf = (row: Row) => UNITS[row.id] ?? '';
-	const withUnit = (row: Row, value: string) =>
-		unitOf(row) ? `${value}\u00a0${unitOf(row)}` : value;
 	const pick = (list: Row[], ids: string[]) =>
 		ids.map((id) => list.find((row) => row.id === id)).filter((row): row is Row => !!row);
 
@@ -100,20 +98,43 @@
 			fine: [L.agents.caveat]
 		}
 	};
+	// The glance figures by what they measure, each family under a line on why it matters to
+	// the business. Those lines are ours, not the client page's: they state no figure, cite
+	// no study and promise no result. The search family also takes the three search checks
+	// its concern rests on.
+	const GROUPS: { id: string; title: string; why: string; rows: Row[] }[] = [
+		{
+			id: 'velocidad',
+			title: 'Velocidad en un teléfono',
+			why: 'Hasta que la página aparece, quien la abrió desde su teléfono no ve sus servicios ni su número. Cuanto más dura esa espera, más fácil es que la cierre y pruebe con otro agente aduanal.',
+			rows: pick(cards, ['performance', 'lcpSeconds', 'blockingMs', 'cls'])
+		},
+		{
+			id: 'peso',
+			title: 'Peso de cada página',
+			why: 'Una página pesada tarda más con mala señal y gasta más del plan de datos de quien la abre. Quien consulta su sitio desde fuera de una oficina depende de la señal de su teléfono.',
+			rows: pick(cards, ['kilobytes', 'requests'])
+		},
+		{
+			id: 'buscadores',
+			title: 'Buscadores',
+			why: 'Un buscador muestra lo que entiende de una página. Si su sitio no le dice qué hace la empresa, dónde está y cómo contactarla, el buscador tiene que deducirlo, y quien busca un agente aduanal puede encontrar primero a otro que sí lo dice. Estas cifras miden lo básico, no la posición en Google.',
+			rows: [...pick(cards, ['seo']), ...pick(checks, ['described', 'structured', 'shareCard'])]
+		},
+		{
+			id: 'accesibilidad',
+			title: 'Accesibilidad y buenas prácticas',
+			why: 'Un sitio que se puede leer y recorrer bien sirve a más personas, entre ellas quien usa un lector de pantalla o navega con el teclado. Las buenas prácticas miden el cuidado técnico: seguridad, errores e imágenes bien servidas. Las dos cosas son parte de la impresión que deja su empresa antes de la primera llamada.',
+			rows: pick(cards, ['accessibility', 'bestPractices'])
+		}
+	];
 	const evidenceFor = (concern: Concern) => EVIDENCE[offer.concerns.indexOf(concern)];
-
-	// Every measured row the new site does not win, said beside the ones it does.
-	const notBetter = [...cards, ...checks, ...channels, geoctl].filter(
-		(row) => row.verdict !== 'better'
-	);
-	const worse = notBetter.filter((row) => row.verdict === 'worse');
-	const same = notBetter.filter((row) => row.verdict === 'same');
 
 	const QR_INK = '#003897'; // the logo's blue, 10.5:1 on white, so phones read it
 </script>
 
 {#snippet value(row: Row, shown: string)}
-	{shown}{#if unitOf(row)}&nbsp;<span class="unit">{unitOf(row)}</span>{/if}
+	{shown}{#if unitOf(row)}<span class="unit">&#32;{unitOf(row)}</span>{/if}
 {/snippet}
 
 {#snippet pair(row: Row)}
@@ -239,44 +260,24 @@
 					<p class="max-w-3xl">{L.lead}</p>
 					<p class="max-w-3xl">{L.glance.lead}</p>
 				</div>
-				<ul class="cards">
-					{#each cards as card (card.id)}
-						<li class="card">
-							<h3>{card.title}</h3>
-							{@render pair(card)}
-							<p class="verdict">
-								{L.verdict[card.verdict as keyof typeof L.verdict]}
-							</p>
-							<p class="fine">{card.note}</p>
-						</li>
-					{/each}
-				</ul>
-
-				<div class="grid gap-3">
-					<h3 class="sub">Donde su sitio actual está igual o mejor</h3>
-					{#if worse.length}
-						<ul class="plain">
-							{#each worse as row (row.id)}
-								<li>
-									<strong>{L.verdict.worse}.</strong>
-									{row.title}: {withUnit(row, row.before)} en el actual, {withUnit(row, row.after)} en
-									el nuevo.
+				{#each GROUPS as group (group.id)}
+					<div class="grid gap-3">
+						<h3 class="group-title">{group.title}</h3>
+						<p class="max-w-3xl">{group.why}</p>
+						<ul class="cards">
+							{#each group.rows as card (card.id)}
+								<li class="card">
+									<h4>{card.title}</h4>
+									{@render pair(card)}
+									<p class="verdict">
+										{L.verdict[card.verdict as keyof typeof L.verdict]}
+									</p>
+									{#if card.note}<p class="fine">{card.note}</p>{/if}
 								</li>
 							{/each}
 						</ul>
-					{/if}
-					{#if same.length}
-						<ul class="plain">
-							{#each same as row (row.id)}
-								<li>
-									<strong>{L.verdict.same}.</strong>
-									{row.title}: {withUnit(row, row.before)} en el actual, {withUnit(row, row.after)} en
-									el nuevo.
-								</li>
-							{/each}
-						</ul>
-					{/if}
-				</div>
+					</div>
+				{/each}
 			</section>
 
 			<section class="grid gap-6" aria-labelledby="offer-agents">
@@ -287,13 +288,13 @@
 				<ul class="cards">
 					{#each channels as row (row.id)}
 						<li class="card">
-							<h3>{row.title}</h3>
+							<h4>{row.title}</h4>
 							{@render pair(row)}
 							<p class="fine">{row.note}</p>
 						</li>
 					{/each}
 					<li class="card">
-						<h3>{geoctl.title}</h3>
+						<h4>{geoctl.title}</h4>
 						{@render pair(geoctl)}
 						<p class="fine">{L.agents.geoctl.lead}</p>
 					</li>
@@ -483,7 +484,7 @@
 		padding: 1.125rem 1.25rem;
 		border: 2px solid var(--tsa-blue);
 	}
-	.card h3 {
+	.card h4 {
 		margin: 0;
 		font-size: 1.125rem;
 		font-weight: 700;
@@ -492,7 +493,7 @@
 	}
 	.pair {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		gap: 0.5rem;
 		margin: 0;
 	}
@@ -533,7 +534,7 @@
 	.fine {
 		font-size: 0.9375rem;
 	}
-	.sub {
+	.group-title {
 		margin: 0.5rem 0 0;
 		font-size: 1.5rem;
 	}
