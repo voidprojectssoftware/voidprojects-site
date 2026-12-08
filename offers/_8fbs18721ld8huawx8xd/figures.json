@@ -7,8 +7,8 @@
 	},
 	"pages": 16,
 	"source": {
-		"commit": "49e03c6",
-		"audit": "docs/discovery/seo-audit/2026-12-06-comparison/result.json",
+		"commit": "c6572c1",
+		"audit": "docs/discovery/seo-audit/2026-12-06-comparison-2/result.json",
 		"liveFacts": "docs/discovery/aeo/2026-12-06-live/result.json",
 		"launchFacts": "docs/discovery/aeo/2026-12-06-launch/result.json",
 		"geoctlLive": "docs/discovery/aeo/2026-12-06-live/geoctl-live.json",
@@ -79,7 +79,7 @@
 					"id": "lcpSeconds",
 					"title": "Segundos hasta ver el contenido principal",
 					"before": "12.2",
-					"after": "1.6",
+					"after": "1.7",
 					"verdict": "better",
 					"note": "Lo que tarda en aparecer lo más grande de la primera pantalla. Menos es mejor. Google considera bueno menos de 2.5 segundos: lo cumplen 0 de 16 páginas del sitio actual y 16 de 16 del nuevo."
 				},
@@ -87,9 +87,9 @@
 					"id": "kilobytes",
 					"title": "Peso de una página, en KB",
 					"before": "3,083",
-					"after": "120",
+					"after": "133",
 					"verdict": "better",
-					"note": "Lo que un teléfono descarga para mostrarla, y lo que consume del plan de datos de quien la visita. El sitio nuevo pesa unas 26 veces menos."
+					"note": "Lo que un teléfono descarga para mostrarla, y lo que consume del plan de datos de quien la visita. El sitio nuevo pesa unas 23 veces menos."
 				},
 				{
 					"id": "requests",
@@ -163,8 +163,8 @@
 				"group": "search",
 				"title": "Páginas cuyo título cabe entero en un resultado de búsqueda",
 				"before": "14 de 16",
-				"after": "12 de 16",
-				"verdict": "worse"
+				"after": "16 de 16",
+				"verdict": "better"
 			},
 			{
 				"id": "oneH1",
@@ -355,7 +355,7 @@
 		},
 		"method": [
 			"Lighthouse 13.6.0 en su perfil de teléfono (un teléfono de gama media con conexión 4G lenta, simulados) y axe-core 4.14.0 contra WCAG 2.2 A y AA, en un navegador Chromium con el perfil de iPhone 15 y a 1280 x 800 píxeles.",
-			"Los dos sitios se midieron el 6 de diciembre de 2026; el nuevo, en la versión 25afbb9 del código, construida como quedará el día de la publicación.",
+			"Los dos sitios se midieron el 6 de diciembre de 2026; el nuevo, en la versión 72f6454 del código, construida como quedará el día de la publicación.",
 			"Para no cargar su servidor, Lighthouse midió cada página de su sitio actual 1 vez, salvo 2 de las 16, que midió 3 veces para tomar la mediana. Cada página del sitio nuevo se midió 3 veces y se tomó la mediana. Una sola medición varía más que una mediana: lea las cifras de su sitio actual con ese margen.",
 			"Por la misma razón, la revisión en computadora y con teclado se hizo en 4 páginas de cada sitio, y en su sitio actual Lighthouse no se corrió en su perfil de computadora.",
 			"Su sitio actual se midió por internet, donde vive. El sitio nuevo se midió en una copia servida desde nuestra propia máquina, porque todavía no está publicado; Lighthouse simula la misma conexión lenta para los dos, pero el servidor del sitio nuevo respondió sin la distancia de una red real. El peso y el número de archivos no dependen de eso. Los tiempos del sitio nuevo se medirán otra vez en su alojamiento definitivo.",
@@ -390,7 +390,7 @@
 					"id": "lcpSeconds",
 					"title": "Seconds until the main content shows",
 					"before": "12.2",
-					"after": "1.6",
+					"after": "1.7",
 					"verdict": "better",
 					"note": "How long the largest thing on the first screen takes to appear. Lower is better. Google counts under 2.5 seconds as good: 0 of 16 pages of the current site meet it, and 16 of 16 of the new one."
 				},
@@ -398,9 +398,9 @@
 					"id": "kilobytes",
 					"title": "Weight of a page, in KB",
 					"before": "3,083",
-					"after": "120",
+					"after": "133",
 					"verdict": "better",
-					"note": "What a phone downloads to show it, and what it takes from a visitor's data plan. The new site weighs about 26 times less."
+					"note": "What a phone downloads to show it, and what it takes from a visitor's data plan. The new site weighs about 23 times less."
 				},
 				{
 					"id": "requests",
@@ -474,8 +474,8 @@
 				"group": "search",
 				"title": "Pages whose title fits whole in a search result",
 				"before": "14 of 16",
-				"after": "12 of 16",
-				"verdict": "worse"
+				"after": "16 of 16",
+				"verdict": "better"
 			},
 			{
 				"id": "oneH1",
@@ -666,7 +666,7 @@
 		},
 		"method": [
 			"Lighthouse 13.6.0 on its phone profile (a mid-range phone on slow 4G, both simulated) and axe-core 4.14.0 against WCAG 2.2 A and AA, in a Chromium browser with the iPhone 15 profile and at 1280 x 800 pixels.",
-			"Both sites were measured on December 6, 2026; the new one at version 25afbb9 of the code, built as it will be on the day it is published.",
+			"Both sites were measured on December 6, 2026; the new one at version 72f6454 of the code, built as it will be on the day it is published.",
 			"To spare your server, Lighthouse measured each page of your current site once, except 2 of the 16, which it measured 3 times to take the median. Each page of the new site was measured 3 times, taking the median. A single measurement varies more than a median: read your current site's figures with that margin.",
 			"For the same reason, the desktop and keyboard checks were made on 4 pages of each site, and on your current site Lighthouse was not run on its desktop profile.",
 			"Your current site was measured over the internet, where it lives. The new site was measured on a copy served from our own machine, because it is not published yet; Lighthouse simulates the same slow connection for both, but the new site's server answered without the distance of a real network. Weight and the number of files do not depend on that. The new site's times will be measured again on its final hosting.",
