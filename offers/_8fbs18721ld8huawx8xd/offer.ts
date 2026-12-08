@@ -126,10 +126,14 @@ const draft = {
 			// OWNER: price not set. PLACEHOLDER $25/month, as the other drafts carry it: the
 			// static tier of PRICING in src/lib/content/websites.ts ("$25/m ... for a static
 			// site ... Already paying for a site? We'll match what you pay now"). What the
-			// business pays for its site today is not known. Annual defaults to
-			// ANNUAL_MONTHS_CHARGED (10) x monthly, also a placeholder. No setup fee: the offer
-			// model has none and /terms #what-you-get says "no build fee".
-			monthly: 2500
+			// business pays for its site today is not known. No setup fee: the offer model has
+			// none and /terms #what-you-get says "no build fee".
+			// The owner, 2026-12-07 (preview note): "Don't offer the 2 months free. There is no
+			// discount." So the year is twelve times the month, not the default
+			// ANNUAL_MONTHS_CHARGED (10), and the plan picker prints no saving. It follows the
+			// placeholder: change both amounts together.
+			monthly: 2500,
+			annual: 12 * 2500
 		}
 	],
 	// No add-ons: which extras to offer, and at what price, is the owner's call (see the PR).
