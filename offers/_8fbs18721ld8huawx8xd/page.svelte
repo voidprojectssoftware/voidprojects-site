@@ -73,6 +73,14 @@
 	const checks: Row[] = L.checks;
 	const channels: Row[] = L.agents.channels;
 	const geoctl: Row = { id: 'geoctl', ...L.agents.geoctl };
+	// figures.json carries each figure as the client's page prints it in its cards, where
+	// the unit is in the title only. The unit of a row is fixed by what the row is, so it is
+	// named here by row id and shown after both of its values, as the client's page does in
+	// its per-page bars ("12.2 s").
+	const UNITS: Record<string, string> = { lcpSeconds: 's', blockingMs: 'ms', kilobytes: 'KB' };
+	const unitOf = (row: Row) => UNITS[row.id] ?? '';
+	const withUnit = (row: Row, value: string) =>
+		unitOf(row) ? `${value}\u00a0${unitOf(row)}` : value;
 	const pick = (list: Row[], ids: string[]) =>
 		ids.map((id) => list.find((row) => row.id === id)).filter((row): row is Row => !!row);
 
@@ -104,15 +112,19 @@
 	const QR_INK = '#003897'; // the logo's blue, 10.5:1 on white, so phones read it
 </script>
 
+{#snippet value(row: Row, shown: string)}
+	{shown}{#if unitOf(row)}&nbsp;<span class="unit">{unitOf(row)}</span>{/if}
+{/snippet}
+
 {#snippet pair(row: Row)}
 	<dl class="pair">
 		<div class="side">
 			<dt>{L.sides.before}</dt>
-			<dd class="val" class:long={row.before.length > 6}>{row.before}</dd>
+			<dd class="val" class:long={row.before.length > 6}>{@render value(row, row.before)}</dd>
 		</div>
 		<div class="side new">
 			<dt>{L.sides.after}</dt>
-			<dd class="val" class:long={row.after.length > 6}>{row.after}</dd>
+			<dd class="val" class:long={row.after.length > 6}>{@render value(row, row.after)}</dd>
 		</div>
 	</dl>
 {/snippet}
@@ -185,9 +197,11 @@
 						>The comparison in English</a
 					>
 				</p>
-				<!-- OWNER: the price is offer.ts's placeholder. "Sin costo de construcción" and "sin
+				<!-- OWNER: the price is offer.ts's placeholder. The tier is the one it is taken from,
+				     "Static website" in PRICING (src/lib/content/websites.ts). "Sin costo de construcción" and "sin
 				     plazo mínimo": /terms #what-you-get. -->
 				<p class="price">
+					<span class="tier">Para nuestro plan de sitio web estático:</span>
 					<strong>{money(monthly)}</strong> al mes, o {money(yearly)} al año. Sin costo de construcción.
 					Sin plazo mínimo.
 				</p>
@@ -245,7 +259,8 @@
 							{#each worse as row (row.id)}
 								<li>
 									<strong>{L.verdict.worse}.</strong>
-									{row.title}: {row.before} en el actual, {row.after} en el nuevo.
+									{row.title}: {withUnit(row, row.before)} en el actual, {withUnit(row, row.after)} en
+									el nuevo.
 								</li>
 							{/each}
 						</ul>
@@ -255,7 +270,8 @@
 							{#each same as row (row.id)}
 								<li>
 									<strong>{L.verdict.same}.</strong>
-									{row.title}: {row.before} en el actual, {row.after} en el nuevo.
+									{row.title}: {withUnit(row, row.before)} en el actual, {withUnit(row, row.after)} en
+									el nuevo.
 								</li>
 							{/each}
 						</ul>
@@ -404,6 +420,10 @@
 	.price {
 		font-size: 1.125rem;
 	}
+	.tier {
+		display: block;
+		font-weight: 700;
+	}
 	.price strong {
 		font-size: 2.75rem;
 		font-weight: 800;
@@ -497,6 +517,10 @@
 		letter-spacing: -0.01em;
 		line-height: 1.05;
 		font-variant-numeric: tabular-nums;
+	}
+	.unit {
+		font-size: 0.6em;
+		letter-spacing: 0;
 	}
 	/* "146 de 226 (65 %)" is a phrase, not a figure: smaller, and free to wrap. */
 	.val.long {
