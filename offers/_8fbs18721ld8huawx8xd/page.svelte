@@ -1,5 +1,8 @@
 <script lang="ts">
 	import './theme.css';
+	import { onMount } from 'svelte';
+	import { generateMarkSvg } from '$lib/brand/mark.js';
+	import { TRAJECTORIES } from '$lib/trajectory/source.js';
 	import { ENGINEER } from '$lib/content/websites.js';
 	import figures from './figures.json';
 	import {
@@ -34,6 +37,22 @@
 		'<style>' +
 		`@font-face{font-family:'Archivo';font-weight:100 900;font-style:normal;font-display:swap;src:url(${asset('fonts/archivo-latin-wght-normal.woff2')}) format('woff2')}` +
 		'</style>';
+
+	// The Void Projects orbit mark beside our name, as the other offers' headers carry it
+	// (offers/xz73y9s3lrvmvai0vxxe/page.svelte): the favicon's fixed seed drawn on the
+	// server only, so the trajectory table never ships in the page script and the client
+	// reads the server's markup back before hydrating; after mount, a fresh mark from the
+	// site's /api/mark.svg, a new one each visit. The mark is brand violet, so it sits on
+	// a white tile in the blue bar.
+	const FAVICON_SEED = 42;
+	const voidMark = import.meta.env.SSR
+		? generateMarkSvg(TRAJECTORIES, FAVICON_SEED, __BRAND_PRIMARY__)
+		: (document.querySelector('[data-void-mark] svg')?.outerHTML ?? '');
+	let markSrc = $state('');
+	onMount(() => {
+		const seed = Math.floor(Math.random() * 0x7fffffff);
+		markSrc = new URL(`/api/mark.svg?seed=${seed}`, context.url).href;
+	});
 
 	// svelte-ignore state_referenced_locally
 	let selection = $state(initialSelection(offer));
@@ -134,7 +153,7 @@
 </script>
 
 {#snippet value(row: Row, shown: string)}
-	{shown}{#if unitOf(row)}<span class="unit">&#32;{unitOf(row)}</span>{/if}
+	<span>{shown}</span>{#if unitOf(row)}<span class="unit">{unitOf(row)}</span>{/if}
 {/snippet}
 
 {#snippet pair(row: Row)}
@@ -190,7 +209,21 @@
 	<header class="top">
 		<div class="mx-auto max-w-5xl px-4 sm:px-8">
 			<p class="name">{offer.prospect}</p>
-			<p class="byline">Una propuesta de Void Projects</p>
+			<p class="byline">
+				Una propuesta de
+				<span class="void">
+					<span class="mark" data-void-mark aria-hidden="true">
+						{#if markSrc}
+							<!-- Where the endpoint does not answer (the local preview), back to the fixed mark. -->
+							<img src={markSrc} alt="" width="28" height="28" onerror={() => (markSrc = '')} />
+						{:else}
+							<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+							{@html voidMark}
+						{/if}
+					</span>
+					<strong>Void Projects</strong>
+				</span>
+			</p>
 		</div>
 	</header>
 
@@ -308,16 +341,24 @@
 				extra={evidence}
 			/>
 
-			<section class="grid gap-3" aria-labelledby="offer-method">
-				<h2 id="offer-method">Cómo se midió</h2>
-				<ul class="plain small">
-					{#each L.method as line (line)}<li>{line}</li>{/each}
-				</ul>
-				<p>
-					<a class="strong" href={figures.comparison.es} rel="noreferrer"
-						>Todas las cifras, página por página, en la comparación completa</a
-					>
-				</p>
+			<!-- Closed until asked for: the method is for the reader who wants to check us. -->
+			<section aria-labelledby="offer-method">
+				<details class="more">
+					<summary>
+						<h2 id="offer-method">Cómo se midió</h2>
+						<span>Las herramientas, las fechas y lo que no se midió</span>
+					</summary>
+					<div class="grid gap-3">
+						<ul class="plain small">
+							{#each L.method as line (line)}<li>{line}</li>{/each}
+						</ul>
+						<p>
+							<a class="strong" href={figures.comparison.es} rel="noreferrer"
+								>Todas las cifras, página por página, en la comparación completa</a
+							>
+						</p>
+					</div>
+				</details>
 			</section>
 
 			<section class="grid gap-8" aria-label="Aceptar la propuesta">
@@ -384,6 +425,26 @@
 	.byline {
 		margin: 0.25rem 0 0;
 		color: var(--tsa-light);
+	}
+	.void {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--tsa-white);
+		vertical-align: middle;
+	}
+	.mark {
+		display: block;
+		width: 2rem;
+		height: 2rem;
+		padding: 0.125rem;
+		background: var(--tsa-white);
+	}
+	.mark :global(svg),
+	.mark img {
+		display: block;
+		width: 100%;
+		height: 100%;
 	}
 	.band {
 		height: 1.25rem;
@@ -518,6 +579,12 @@
 		letter-spacing: -0.01em;
 		line-height: 1.05;
 		font-variant-numeric: tabular-nums;
+		/* A figure and its unit: side by side, the unit under the figure where the card is
+		   too narrow for both. */
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 0.2em;
 	}
 	.unit {
 		font-size: 0.6em;
@@ -583,6 +650,45 @@
 	}
 	.mini .val.long {
 		font-size: 1rem;
+	}
+	.more {
+		border: 2px solid var(--tsa-blue);
+	}
+	.more summary {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		gap: 0.25rem 1rem;
+		padding: 1rem 1.25rem;
+		cursor: pointer;
+		list-style: none;
+	}
+	.more summary:focus-visible {
+		outline: 2px solid var(--tsa-blue);
+		outline-offset: 3px;
+	}
+	.more summary::-webkit-details-marker {
+		display: none;
+	}
+	.more summary h2 {
+		margin: 0;
+		font-size: 1.5rem;
+	}
+	.more summary span {
+		grid-column: 1;
+	}
+	.more summary::after {
+		content: '+';
+		grid-area: 1 / 2 / span 2;
+		font-size: 2rem;
+		font-weight: 800;
+		line-height: 1;
+	}
+	.more[open] summary::after {
+		content: '\2212';
+	}
+	.more > div {
+		padding: 0 1.25rem 1.25rem;
 	}
 	.renewal {
 		max-width: 44rem;
