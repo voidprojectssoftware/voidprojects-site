@@ -32,7 +32,7 @@ const draft = {
 			// only from the list at the very bottom." (iPhone 15 profile, all 8 pages.)
 			title: 'En un teléfono, las páginas en inglés no tienen menú',
 			detail:
-				'Las ocho páginas en inglés muestran el logo y un botón que dice «Llamar», en español, cuyo enlace no lleva a ninguna parte. Los enlaces del menú están en la página pero no se muestran, y tampoco hay ícono de menú.',
+				'Las ocho páginas en inglés muestran el logo y un botón que dice «Llamar», en español, cuyo enlace no lleva a ninguna parte. No hay menú ni ícono de menú.', // the pair of captures under it shows the rest
 			impact:
 				'Quien abre su sitio en inglés desde un teléfono solo puede cambiar de página con la lista que está al final.'
 		},
@@ -68,7 +68,7 @@ const draft = {
 			// figures.json `glance.cards`, shown under this concern by page.svelte.
 			title: 'En un teléfono, su sitio tarda en mostrarse y pesa mucho',
 			detail:
-				'Cada página interior descarga una fotografía de 2 MB para ponerla detrás del título, en los dos idiomas y también en teléfonos. Medimos las mismas páginas de su sitio actual y del nuevo con las mismas herramientas; las cifras están aquí abajo.',
+				'Cada página interior descarga una fotografía de 2 MB para ponerla detrás del título, en los dos idiomas y también en teléfonos.',
 			impact:
 				'Lo que pesa una página es lo que espera quien la abre, y lo que consume de su plan de datos.'
 		},

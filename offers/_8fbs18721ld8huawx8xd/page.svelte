@@ -101,12 +101,66 @@
 	const pick = (list: Row[], ids: string[]) =>
 		ids.map((id) => list.find((row) => row.id === id)).filter((row): row is Row => !!row);
 
-	// The measured rows shown under a concern, by its place in offer.ts: the fourth rests on
-	// the audit's speed and weight, the fifth on its search checks, the sixth on the crawler
-	// and fact recall runs. A concern not named here rests on the atlas alone.
-	const EVIDENCE: Record<number, { rows: Row[]; lines: string[]; fine: string[] }> = {
+	// A concern is shown before it is told. Under each, by its place in offer.ts: captures
+	// of the same page on the two sites (the current site's are the client repository's
+	// committed atlas screens of 2026-12-06, docs/discovery/atlas/screens/; the new site's
+	// were taken at the same sizes), and bars drawn from the rows of figures.json the
+	// concern rests on. A concern not named here rests on the atlas alone.
+	interface Shot {
+		file: string;
+		alt: string;
+		width: number;
+		height: number;
+	}
+	interface Evidence {
+		shots?: { kind: 'phone' | 'desktop'; what: string; before: Shot; after: Shot };
+		rows: Row[];
+		lines: string[];
+		fine: string[];
+	}
+	const PHONE = { width: 393, height: 659 };
+	const DESKTOP = { width: 960, height: 600 };
+	const EVIDENCE: Record<number, Evidence> = {
+		0: {
+			shots: {
+				kind: 'phone',
+				what: 'La página de inicio en inglés, en un teléfono.',
+				before: {
+					file: 'shots/actual-en-telefono.webp',
+					alt: 'Su sitio actual en inglés en un teléfono: arriba solo están el logo y un botón que dice «Llamar». No hay menú.',
+					...PHONE
+				},
+				after: {
+					file: 'shots/nuevo-en-telefono.webp',
+					alt: 'El sitio nuevo en inglés en un teléfono: arriba están el teléfono de la empresa y un menú a la vista con cuatro enlaces: Services, First import, About y Contact.',
+					...PHONE
+				}
+			},
+			rows: [],
+			lines: [],
+			fine: []
+		},
+		1: {
+			shots: {
+				kind: 'desktop',
+				what: 'La página de inicio en inglés, en una computadora.',
+				before: {
+					file: 'shots/actual-en-computadora.webp',
+					alt: 'Su sitio actual en inglés en una computadora: el encabezado tiene el logo y un menú que apenas se ve. No hay banderas ni enlace al español.',
+					...DESKTOP
+				},
+				after: {
+					file: 'shots/nuevo-en-computadora.webp',
+					alt: 'El sitio nuevo en inglés en una computadora: arriba a la izquierda están los enlaces Español, English y 中文, y debajo el menú.',
+					...DESKTOP
+				}
+			},
+			rows: [],
+			lines: [],
+			fine: []
+		},
 		3: {
-			rows: pick(cards, ['performance', 'lcpSeconds', 'kilobytes']),
+			rows: pick(cards, ['lcpSeconds', 'kilobytes', 'performance']),
 			lines: [],
 			fine: [L.glance.lead]
 		},
@@ -117,6 +171,25 @@
 			fine: [L.agents.caveat]
 		}
 	};
+
+	// How long each bar of a row is, from the row's own two strings as figures.json prints
+	// them ("12.2", "3,083", "146 de 226 (65 %)", "No existe"): a count "n de m" fills n/m of
+	// the track, any other figure is drawn against the larger of the two, and words that
+	// are no figure draw an empty track. Nothing here is a number typed by us.
+	const numberIn = (text: string) => Number(text.replace(/,/g, ''));
+	const share = (text: string) => {
+		const m = /^([\d.,]+) de ([\d.,]+)/.exec(text);
+		return m ? numberIn(m[1]) / numberIn(m[2]) : undefined;
+	};
+	function fills(row: Row): { before: number; after: number } {
+		const counts = [share(row.before), share(row.after)];
+		const plain = [numberIn(row.before), numberIn(row.after)].map((n) => (isFinite(n) ? n : 0));
+		const top = Math.max(...plain, 1);
+		const [before, after] = counts.map((c, i) =>
+			counts.some((x) => x !== undefined) ? (c ?? 0) : plain[i] / top
+		);
+		return { before: 100 * before, after: 100 * after };
+	}
 	// The glance figures by what they measure, each family under a line on why it matters to
 	// the business. Those lines are ours, not the client page's: they state no figure, cite
 	// no study and promise no result. The search family also takes the three search checks
@@ -169,21 +242,52 @@
 	</dl>
 {/snippet}
 
+{#snippet shot(side: string, image: Shot)}
+	<figure>
+		<img
+			src={asset(image.file)}
+			alt={image.alt}
+			width={image.width}
+			height={image.height}
+			loading="lazy"
+			decoding="async"
+		/>
+		<figcaption>{side}</figcaption>
+	</figure>
+{/snippet}
+
+{#snippet bars(row: Row)}
+	{@const fill = fills(row)}
+	<div class="bars">
+		<p class="mini-title">{row.title}</p>
+		<dl>
+			<dt>{L.sides.before}</dt>
+			<dd>
+				<span class="track" aria-hidden="true"><span style:width="{fill.before}%"></span></span>
+				<span class="figure">{@render value(row, row.before)}</span>
+			</dd>
+			<dt>{L.sides.after}</dt>
+			<dd class="new">
+				<span class="track" aria-hidden="true"><span style:width="{fill.after}%"></span></span>
+				<span class="figure">{@render value(row, row.after)}</span>
+			</dd>
+		</dl>
+	</div>
+{/snippet}
+
 {#snippet evidence(concern: Concern)}
 	{@const found = evidenceFor(concern)}
 	{#if found}
 		<div class="evidence">
-			{#each found.lines as line (line)}<p>{line}</p>{/each}
-			{#if found.rows.length}
-				<ul class="mini">
-					{#each found.rows as row (row.id)}
-						<li>
-							<p class="mini-title">{row.title}</p>
-							{@render pair(row)}
-						</li>
-					{/each}
-				</ul>
+			{#if found.shots}
+				<div class="shots {found.shots.kind}">
+					{@render shot(L.sides.before, found.shots.before)}
+					{@render shot(L.sides.after, found.shots.after)}
+				</div>
+				<p class="fine">{found.shots.what}</p>
 			{/if}
+			{#each found.rows as row (row.id)}{@render bars(row)}{/each}
+			{#each found.lines as line (line)}<p>{line}</p>{/each}
 			{#each found.fine as line (line)}<p class="fine">{line}</p>{/each}
 		</div>
 	{/if}
@@ -624,32 +728,91 @@
 	.evidence p {
 		margin: 0;
 	}
-	.mini {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
-		gap: 0.75rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	/* Inside a concern, which the shared block draws as a numbered list item: these are
-	   plain boxes, not items of that list. */
-	.mini li {
-		display: grid;
-		align-content: start;
-		gap: 0.5rem;
-		padding: 0.75rem;
-		border: 2px solid var(--tsa-light);
-	}
 	.mini-title {
 		font-weight: 700;
 		line-height: 1.25;
 	}
-	.mini .val {
-		font-size: 1.75rem;
+	.shots {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 0.75rem;
 	}
-	.mini .val.long {
-		font-size: 1rem;
+	.shots.phone {
+		max-width: 34rem;
+	}
+	@media (max-width: 40rem) {
+		.shots.desktop {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	figure {
+		display: grid;
+		align-content: start;
+		gap: 0.375rem;
+		margin: 0;
+	}
+	figure img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border: 2px solid var(--tsa-blue);
+	}
+	figcaption {
+		font-weight: 700;
+	}
+	.bars {
+		display: grid;
+		gap: 0.375rem;
+		max-width: 40rem;
+	}
+	.bars dl {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: center;
+		gap: 0.375rem 0.75rem;
+		margin: 0;
+	}
+	.bars dt {
+		font-size: 0.9375rem;
+		font-weight: 700;
+	}
+	.bars dd {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 10.5rem;
+		align-items: center;
+		gap: 0.125rem 0.75rem;
+		margin: 0;
+	}
+	@media (max-width: 40rem) {
+		.bars dd {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	/* The current site's bar is the logo's blue, the new site's its light blue, as the
+	   cards above set the two sides. */
+	.track {
+		display: block;
+		height: 1.25rem;
+		border: 2px solid var(--tsa-blue);
+	}
+	.track span {
+		display: block;
+		height: 100%;
+		background: var(--tsa-blue);
+	}
+	.new .track span {
+		background: var(--tsa-light);
+	}
+	.figure .unit {
+		font-size: 0.85em;
+	}
+	.figure {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 0.2em;
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
 	}
 	.more {
 		border: 2px solid var(--tsa-blue);
