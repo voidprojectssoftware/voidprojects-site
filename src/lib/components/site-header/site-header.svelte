@@ -9,11 +9,15 @@
 
 	const LINKS: NavLink[] = [
 		{
-			href: '/websites',
-			label: 'Websites',
-			children: [{ href: '/websites/causes', label: 'Causes' }]
+			href: '/services',
+			label: 'Services',
+			children: [
+				{ href: '/training', label: 'AI Training' },
+				{ href: '/ai-implementation', label: 'AI Implementation' },
+				{ href: '/websites', label: 'Websites' },
+				{ href: '/modernization', label: 'Modernization' }
+			]
 		},
-		{ href: '/training', label: 'AI Training', short: 'AI' },
 		{ href: '/blog', label: 'Blog' },
 		{ href: '/about/brand', label: 'Our Brand', short: 'Brand' }
 	];

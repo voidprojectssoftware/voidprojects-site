@@ -3,6 +3,7 @@
 // the page copy.
 import { TRAINING_GROUPS } from '$lib/content/training.js';
 import { CAUSES, CONTACT_EMAIL, PRICING, STATIC_SITE } from '$lib/content/websites.js';
+import { IMPLEMENTATION, MODERNIZATION, SERVICES } from '$lib/content/services.js';
 
 export const SITE_ORIGIN = 'https://voidprojects.ai';
 export const SITE_NAME = 'Void Projects';
@@ -32,7 +33,27 @@ export const PAGES = {
 	home: {
 		path: '/',
 		title: 'Void Projects',
-		description: 'AI-centric projects from a developer collective.'
+		description:
+			'AI training, AI implementation, websites and software modernization from a Memphis developer collective of enterprise engineers.'
+	},
+	services: {
+		path: '/services',
+		title: 'Services: AI training, AI implementation, websites, modernization | Void Projects',
+		description:
+			'Engineers who put AI to work for you: AI training, AI built into your processes, custom websites and modernized business software. Based in Memphis.',
+		summary: SERVICES.map((s) => `${s.title}: ${s.body} ${s.price}.`).join(' ')
+	},
+	implementation: {
+		path: '/ai-implementation',
+		title: 'AI implementation for businesses | Void Projects',
+		description:
+			'We find the work that eats your team’s time, build AI into it and train the people who run it. Small-business projects from $3,000; enterprise work quoted.'
+	},
+	modernization: {
+		path: '/modernization',
+		title: 'Software modernization | Void Projects',
+		description:
+			'Aging business software rebuilt on a modern stack in milestones, with every fault and security hole in the old system written up. Fixed price or as the work goes.'
 	},
 	websites: {
 		path: '/websites',
@@ -208,6 +229,70 @@ export function trainingJsonLd(): JsonLd {
 					...(pkg.usd === undefined ? {} : { price: pkg.usd, priceCurrency: 'USD' })
 				}))
 			}))
+		]
+	};
+}
+
+// The hub: one Service per service we sell, each pointing at its own page.
+export function servicesJsonLd(): JsonLd {
+	return {
+		'@context': CONTEXT,
+		'@graph': [
+			organization(),
+			...SERVICES.map((s) => ({
+				'@type': 'Service',
+				name: s.title,
+				url: absoluteUrl(s.href),
+				description: s.body,
+				provider: { '@id': ORGANIZATION_ID },
+				areaServed: 'Memphis, Tennessee, and remote'
+			}))
+		]
+	};
+}
+
+export function implementationJsonLd(): JsonLd {
+	return {
+		'@context': CONTEXT,
+		'@graph': [
+			organization(),
+			{
+				'@type': 'Service',
+				name: 'AI implementation',
+				serviceType: 'AI implementation',
+				url: absoluteUrl(PAGES.implementation.path),
+				description: IMPLEMENTATION.hero.body,
+				provider: { '@id': ORGANIZATION_ID },
+				offers: IMPLEMENTATION.pricing.map((row) => ({
+					'@type': 'Offer',
+					name: `AI implementation for ${row.title.toLowerCase()}`,
+					description: row.body,
+					url: absoluteUrl(`${PAGES.implementation.path}#contact`)
+				}))
+			}
+		]
+	};
+}
+
+export function modernizationJsonLd(): JsonLd {
+	return {
+		'@context': CONTEXT,
+		'@graph': [
+			organization(),
+			{
+				'@type': 'Service',
+				name: 'Software modernization',
+				serviceType: 'Legacy software modernization',
+				url: absoluteUrl(PAGES.modernization.path),
+				description: MODERNIZATION.hero.body,
+				provider: { '@id': ORGANIZATION_ID },
+				offers: MODERNIZATION.pricing.options.map((o) => ({
+					'@type': 'Offer',
+					name: o.title,
+					description: o.body,
+					url: absoluteUrl(`${PAGES.modernization.path}#contact`)
+				}))
+			}
 		]
 	};
 }

@@ -21,6 +21,7 @@
 	import { JsonLd } from '$lib/components/json-ld/index.js';
 	import { PageMeta } from '$lib/components/page-meta/index.js';
 	import { PAGES, organizationJsonLd } from '$lib/seo/site.js';
+	import { serviceById, type ServiceId } from '$lib/content/services.js';
 
 	const team = [
 		{
@@ -53,7 +54,8 @@
 	];
 
 	let heroRef = $state<HTMLElement | null>(null);
-	let githubRef = $state<HTMLElement | null>(null);
+	let githubRef = $state<HTMLElement | null>(null); // the drifting button pair (services + GitHub)
+	let warpTargetRef = $state<HTMLElement | null>(null); // the GitHub button alone, where the glyphs warp to
 
 	let scrolled = $state(false);
 	// Total page-scroll progress (0-1), mirrored into state so the timeline rail can
@@ -66,7 +68,7 @@
 	const heroTitle = 'Void Projects';
 	const titleChars = [...heroTitle];
 
-	const heroSubtitle = 'AI-centric projects from a developer collective.';
+	const heroSubtitle = 'Engineers putting AI to work for you.';
 	const subtitleChars = [...heroSubtitle];
 
 	// Per-character word membership, so the Constellation graph can bind the letters
@@ -113,7 +115,30 @@
 	// homes keep them readable (and un-stacked under reduced motion). `threshold` is
 	// the scroll fraction the card arrives at — kept as a field so the same value
 	// drives both the actor and the scroll-timeline marker (one source of truth).
+	// The services toss in first, one after another, and clear out before the project
+	// arrives; their own homes spread them across the screen so a fast scroll can't spawn
+	// two in the same spot.
+	const SERVICES_IN = 0.3;
+	const SERVICES_OUT = 0.46;
+	const serviceCard = (id: ServiceId, threshold: number, cls: string) => {
+		const s = serviceById(id);
+		return {
+			threshold,
+			exitThreshold: SERVICES_OUT,
+			title: s.title,
+			desc: s.short,
+			repo: null,
+			href: s.href,
+			cta: s.cta,
+			price: s.price,
+			class: cls
+		};
+	};
 	const cardDefs = [
+		serviceCard('training', SERVICES_IN, 'top-[10%] justify-start pl-4 md:pl-[6%]'),
+		serviceCard('implementation', SERVICES_IN + 0.03, 'top-[30%] justify-end pr-4 md:pr-[6%]'),
+		serviceCard('websites', SERVICES_IN + 0.06, 'top-[50%] justify-start pl-4 md:pl-[22%]'),
+		serviceCard('modernization', SERVICES_IN + 0.09, 'top-[68%] justify-end pr-4 md:pr-[20%]'),
 		{
 			threshold: 0.5,
 			exitThreshold: EXIT_THRESHOLD,
@@ -121,6 +146,9 @@
 			desc: 'Transform disjointed, amorphic systems into accessible graphs of knowledge.',
 			// Private for now: the card shows "Coming soon" instead of a live repo link.
 			repo: null,
+			href: null,
+			cta: undefined,
+			price: null,
 			class: 'top-[18%]'
 		}
 	];
@@ -139,13 +167,17 @@
 	// The timeline waypoints, in scroll order: first "The Void" — where the title glyphs
 	// begin drifting apart (the glyph drift threshold), an instant trigger so it takes no
 	// arrival nudge — then one marker per project at the scroll fraction it tosses in at.
+	// The four services share one marker, at the first one's arrival.
 	const timelinePoints = [
 		{ title: 'The Void', threshold: DRIFT_THRESHOLD },
-		...cardDefs.map((d) => ({
-			title: d.title,
-			threshold: d.threshold,
-			arrivalOffset: CARD_ARRIVAL_OFFSET
-		})),
+		{ title: 'What We Do', threshold: SERVICES_IN, arrivalOffset: CARD_ARRIVAL_OFFSET },
+		...cardDefs
+			.filter((d) => !d.href)
+			.map((d) => ({
+				title: d.title,
+				threshold: d.threshold,
+				arrivalOffset: CARD_ARRIVAL_OFFSET
+			})),
 		// Also needs the arrival nudge, but for the opposite reason: exiting a card is a
 		// strict `progress > exitThreshold` check (project-card.ts), so a seek that lands
 		// exactly on the threshold — same value as this marker's own — never actually
@@ -217,15 +249,16 @@
 
 	// The spine: the relationship between each consecutive pair of words, a
 	// dependency-grammar reading ("language as a graph"). Aligned to word order
-	// (Void, Projects, AI-centric, projects, from, a, developer, collective).
+	// (Void, Projects, Engineers, putting, AI, to, work, for, you).
 	const LINK_LABELS = [
 		'modifies', // Void -> Projects
-		'elaborated by', // Projects -> AI-centric
-		'describes', // AI-centric -> projects
-		'extends', // projects -> from
-		'introduces', // from -> a
-		'scopes', // a -> developer
-		'modifies' // developer -> collective
+		'staffed by', // Projects -> Engineers
+		'performs', // Engineers -> putting
+		'acts on', // putting -> AI
+		'directs', // AI -> to
+		'targets', // to -> work
+		'extends', // work -> for
+		'benefits' // for -> you
 	];
 	const constellationCard = cards.find((c) => c.title === 'Constellation');
 
@@ -367,7 +400,7 @@
 		// A click that beats the physics load waits for it; if Matter never arrives,
 		// open the tab anyway rather than swallowing the click.
 		event.preventDefault();
-		const target = githubRef;
+		const target = warpTargetRef ?? githubRef;
 		stage.init().then(
 			() =>
 				glyphs.warp(target, () => {
@@ -573,29 +606,41 @@
 			<!-- Deliberately outside the fading div above: unlike the title/subtitle, the
 			     GitHub button should stay up (and clickable) through the Meet The Team
 			     section - z-20 lifts it above that section's own z-10 panel. -->
-			<div use:drift bind:this={githubRef} class="relative z-20 inline-block">
-				<Button
-					href={GITHUB_URL}
-					target="_blank"
-					rel="noopener noreferrer"
-					draggable={false}
-					variant="ghost"
-					size="lg"
-					class="group/github h-auto cursor-pointer gap-2.5 px-5 py-3 text-xl font-semibold text-primary hover:bg-primary/10 hover:text-primary"
-					onclick={warpToGithub}
+			<div
+				use:drift
+				bind:this={githubRef}
+				class="relative z-20 flex flex-col items-center gap-1 sm:flex-row sm:gap-3"
+			>
+				<a
+					href="/services"
+					draggable="false"
+					class="inline-flex h-12 items-center rounded-full bg-primary-strong px-6 text-lg font-semibold whitespace-nowrap text-white hover:bg-primary-strong/85"
+					>See what we do</a
 				>
-					<svg
-						class="size-6 transition-transform group-hover/github:scale-110"
-						viewBox="0 0 24 24"
-						fill="currentColor"
-						aria-hidden="true"
+				<span bind:this={warpTargetRef} class="inline-block">
+					<Button
+						href={GITHUB_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						draggable={false}
+						variant="ghost"
+						size="lg"
+						class="group/github h-auto cursor-pointer gap-2.5 px-5 py-3 text-xl font-semibold text-primary hover:bg-primary/10 hover:text-primary"
+						onclick={warpToGithub}
 					>
-						<path
-							d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
-						/>
-					</svg>
-					Warp to Github
-				</Button>
+						<svg
+							class="size-6 transition-transform group-hover/github:scale-110"
+							viewBox="0 0 24 24"
+							fill="currentColor"
+							aria-hidden="true"
+						>
+							<path
+								d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+							/>
+						</svg>
+						Warp to Github
+					</Button>
+				</span>
 			</div>
 		</div>
 		{#each cards as card (card.title)}
@@ -604,6 +649,9 @@
 				title={card.title}
 				desc={card.desc}
 				repo={card.repo}
+				href={card.href}
+				cta={card.cta}
+				price={card.price}
 				class={card.class}
 			/>
 		{/each}
@@ -613,7 +661,7 @@
 			class:pointer-events-none={scrolled}
 			aria-hidden={scrolled}
 		>
-			<span class="text-sm tracking-wide opacity-70">Scroll for our work</span>
+			<span class="text-sm tracking-wide opacity-70">Scroll for what we do</span>
 			<ChevronDown class="size-6 animate-bounce opacity-70" />
 		</div>
 		<div
@@ -643,6 +691,11 @@
 					</div>
 				{/each}
 			</div>
+			<a
+				href="/services"
+				class="mt-8 inline-flex h-11 items-center rounded-full border border-foreground/20 bg-background/40 px-6 text-sm font-semibold backdrop-blur-sm hover:border-primary/60 hover:text-primary"
+				>Work with us: see our services →</a
+			>
 		</div>
 	</Section>
 	<div class="h-1250"></div>
