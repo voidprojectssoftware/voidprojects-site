@@ -77,6 +77,12 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 				body: 'Four weekly one-hour sessions, one on one. We build habits and a few small automations around your real work, and you leave with your own playbook.',
 				price: '$750',
 				usd: 750
+			},
+			{
+				name: 'Ask an Engineer',
+				suits: 'You have a question about AI and want a straight answer.',
+				body: 'Bring any AI question to one of our engineers, on a call or by message. Your first 15 minutes are free, then it’s billed by the hour.',
+				price: 'First 15 minutes free'
 			}
 		]
 	},
