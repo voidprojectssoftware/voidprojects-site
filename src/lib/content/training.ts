@@ -66,8 +66,7 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 				suits: 'You use AI a little and want it to do more.',
 				body: 'Four weekly one-hour sessions, one on one. We build habits and a few small automations around your real work, and you leave with your own playbook.',
 				price: '$750',
-				usd: 750,
-				priceNote: 'All four sessions.'
+				usd: 750
 			}
 		]
 	},
