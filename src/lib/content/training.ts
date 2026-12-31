@@ -138,7 +138,7 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 		short: 'Leaders, departments and systems',
 		lead: 'For larger organizations that need AI used well and safely across teams.',
 		trust:
-			'What works for a small business is very different from what works for a large enterprise. The engineer who trains your teams will always have worked inside enterprises, and most of our team comes from large enterprise backgrounds.',
+			'Your teams are always trained by an engineer who has worked inside large enterprises. Most of our team comes from that world.',
 		packages: [
 			{
 				name: 'Leadership Briefing',
@@ -160,7 +160,28 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 				body: 'Our engineers, with years of enterprise application work, build AI into an existing process or system and train the people who run it.',
 				price: 'Quoted'
 			}
-		]
+		],
+		bundle: {
+			name: 'Enterprise AI Rollout',
+			body: 'All three, in order, from the leadership table to your systems.',
+			steps: [
+				{
+					name: 'Leadership Briefing',
+					body: 'Leaders decide where AI belongs and set the guardrails.'
+				},
+				{
+					name: 'Team Enablement',
+					body: 'Train the departments that will use it, with a usage policy they can follow.'
+				},
+				{
+					name: 'AI Implementation',
+					body: 'Build AI into your systems and train the people who run them.'
+				}
+			],
+			price: 'Quoted',
+			priceNote:
+				'The briefing and one Team Enablement group come to $3,600. AI Implementation is quoted on top.'
+		}
 	}
 ];
 
