@@ -86,7 +86,7 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 			{
 				name: 'Team Workshop',
 				suits: 'Teams of 2 to 20.',
-				body: 'A half-day, hands-on session, on-site at your office or online, using the tools you already pay for and your own examples. Includes a one-page cheat sheet and simple rules for what not to paste into AI.',
+				body: 'A half-day, hands-on session, on-site at your office or online. Together we add AI automation to your team’s existing processes, so everyone leaves with those processes already improved and comfortable enough to use AI day to day.',
 				price: '$1,200',
 				usd: 1200,
 				priceNote: 'Up to 10 people. Groups of 11 to 20 get a second trainer, for $2,400.'
