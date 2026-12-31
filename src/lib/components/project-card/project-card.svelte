@@ -20,6 +20,9 @@
 		title,
 		desc,
 		repo = null,
+		href = null,
+		cta = 'Learn more',
+		price = null,
 		class: className = ''
 	}: {
 		actor: CardActor;
@@ -27,6 +30,9 @@
 		desc: string;
 		/** Public repo URL, or null to show a "Coming soon" note instead of a link. */
 		repo?: string | null;
+		href?: string | null; // a page on this site; takes the corner in place of the repo link
+		cta?: string;
+		price?: string | null; // shown under the blurb, for service cards
 		class?: string;
 	} = $props();
 
@@ -43,8 +49,16 @@
 		<GlassCard class="w-72 px-6 pt-5 pb-11">
 			<h3 class="text-xl leading-tight font-semibold tracking-tight text-foreground">{title}</h3>
 			<p class="text-sm leading-relaxed text-foreground/65">{desc}</p>
+			{#if price}<p class="pt-1 text-sm font-semibold text-primary">{price}</p>{/if}
 
-			{#if repo}
+			{#if href}
+				<a
+					{href}
+					draggable="false"
+					class="absolute right-4 bottom-3 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+					>{cta} <span aria-hidden="true">→</span><span class="sr-only">: {title}</span></a
+				>
+			{:else if repo}
 				<a
 					href={repo}
 					target="_blank"

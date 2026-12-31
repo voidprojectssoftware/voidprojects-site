@@ -10,6 +10,7 @@ import {
 	NEVER,
 	SHOWCASE
 } from '$lib/content/websites.js';
+import { SERVICES } from '$lib/content/services.js';
 import { PAGES, PRICING_SUMMARY, SITE_NAME, SITE_ORIGIN, absoluteUrl } from '$lib/seo/site.js';
 
 // /llms.txt (llmstxt.org): built from the same content modules as the pages and the
@@ -31,6 +32,10 @@ function llmsTxt(): string {
 > ${PAGES.websites.summary}
 
 ${SITE_NAME}: ${PAGES.home.description} We build custom websites for people who want one without doing the technical work themselves. ${INSTEAD}
+
+## Services
+
+${SERVICES.map((s) => `- [${s.title}](${absoluteUrl(s.href)}): ${s.body} ${s.price}.`).join('\n')}
 
 ## What we build
 

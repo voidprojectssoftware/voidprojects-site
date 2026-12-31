@@ -9,7 +9,6 @@
 		ProjectCard as ProjectCardActor,
 		RelationGraph
 	} from '$lib/physics/index.js';
-	import type { GraphSpec, GraphLink } from '$lib/physics/index.js';
 	import { NudgeField } from '$lib/nudge/index.js';
 	import { ReducedMotionNotice } from '$lib/components/reduced-motion-notice/index.js';
 	import { ProjectCard } from '$lib/components/project-card/index.js';
@@ -21,6 +20,7 @@
 	import { JsonLd } from '$lib/components/json-ld/index.js';
 	import { PageMeta } from '$lib/components/page-meta/index.js';
 	import { PAGES, organizationJsonLd } from '$lib/seo/site.js';
+	import { serviceById, type ServiceId } from '$lib/content/services.js';
 
 	const team = [
 		{
@@ -53,7 +53,8 @@
 	];
 
 	let heroRef = $state<HTMLElement | null>(null);
-	let githubRef = $state<HTMLElement | null>(null);
+	let githubRef = $state<HTMLElement | null>(null); // the drifting button pair (services + GitHub)
+	let warpTargetRef = $state<HTMLElement | null>(null); // the GitHub button alone, where the glyphs warp to
 
 	let scrolled = $state(false);
 	// Total page-scroll progress (0-1), mirrored into state so the timeline rail can
@@ -66,40 +67,8 @@
 	const heroTitle = 'Void Projects';
 	const titleChars = [...heroTitle];
 
-	const heroSubtitle = 'AI-centric projects from a developer collective.';
+	const heroSubtitle = 'Engineers putting AI to work for you.';
 	const subtitleChars = [...heroSubtitle];
-
-	// Per-character word membership, so the Constellation graph can bind the letters
-	// of each word into a chain and hook each word back to the card. Spaces get null
-	// (they stay pure drifters, not graph nodes). Word ids are unique across both
-	// lines so each word is its own cluster.
-	type CharMeta = { word: number; pos: number } | null;
-	function wordMeta(chars: string[], start: number): { meta: CharMeta[]; next: number } {
-		const meta: CharMeta[] = [];
-		let word = start;
-		let pos = 0;
-		let inWord = false;
-		for (const ch of chars) {
-			if (ch === ' ') {
-				meta.push(null);
-				if (inWord) {
-					word++;
-					pos = 0;
-					inWord = false;
-				}
-			} else {
-				inWord = true;
-				meta.push({ word, pos });
-				pos++;
-			}
-		}
-		if (inWord) word++; // count the trailing word
-		return { meta, next: word };
-	}
-	const titleWM = wordMeta(titleChars, 0);
-	const subtitleWM = wordMeta(subtitleChars, titleWM.next);
-	const titleMeta = titleWM.meta;
-	const subtitleMeta = subtitleWM.meta;
 
 	// The shared Matter world. The glyph title and the project cards are actors on
 	// it, so the free-floating glyphs actually collide with the heavy cards. Matter
@@ -108,48 +77,53 @@
 	const glyphs = new GlyphField({ driftThreshold: DRIFT_THRESHOLD });
 	stage.add(glyphs);
 
-	// Each card tosses in from below as scroll crosses its threshold, one after the
-	// next, and ejects back out the bottom on the way up. Distinct `class` vertical
-	// homes keep them readable (and un-stacked under reduced motion). `threshold` is
-	// the scroll fraction the card arrives at — kept as a field so the same value
-	// drives both the actor and the scroll-timeline marker (one source of truth).
+	// The services toss in from below one after another as scroll crosses each threshold,
+	// stay until the team arrives, and eject back out the bottom on the way up. Their
+	// `class` homes spread them out, so a fast scroll can't spawn two in one spot and
+	// reduced motion (no physics) still shows them un-stacked.
+	const SERVICES_IN = 0.5;
+	const SERVICE_STEP = 0.03;
+	const serviceCard = (id: ServiceId, cls: string) => {
+		const s = serviceById(id);
+		return {
+			id,
+			title: s.title,
+			desc: s.short,
+			href: s.href,
+			cta: s.cta,
+			price: s.price,
+			class: cls
+		};
+	};
 	const cardDefs = [
-		{
-			threshold: 0.5,
-			exitThreshold: EXIT_THRESHOLD,
-			title: 'Constellation',
-			desc: 'Transform disjointed, amorphic systems into accessible graphs of knowledge.',
-			// Private for now: the card shows "Coming soon" instead of a live repo link.
-			repo: null,
-			class: 'top-[18%]'
-		}
-	];
+		serviceCard('training', 'top-[10%] justify-start pl-4 md:pl-[6%]'),
+		serviceCard('implementation', 'top-[30%] justify-end pr-4 md:pr-[6%]'),
+		serviceCard('websites', 'top-[50%] justify-start pl-4 md:pl-[22%]'),
+		serviceCard('modernization', 'top-[68%] justify-end pr-4 md:pr-[20%]')
+	].map((d, i) => ({ ...d, slot: i, threshold: SERVICES_IN + i * SERVICE_STEP }));
 	const cards = cardDefs.map((d) => ({
 		...d,
-		actor: new ProjectCardActor({ threshold: d.threshold, exitThreshold: d.exitThreshold })
+		actor: new ProjectCardActor({
+			threshold: d.threshold,
+			exitThreshold: EXIT_THRESHOLD,
+			fadeOutMs: 700 // matches the hero title's fade
+		})
 	}));
 	for (const c of cards) stage.add(c.actor);
 
 	// Cards toss in at their threshold and finish flying into view just a hair later, so
 	// nudge each marker down a touch: reaching the dot then lines up with the card
-	// actually showing up, not with the toss threshold. Kept small — the card is visible
-	// only slightly past its threshold on a normal scroll. Tune to taste.
+	// actually showing up, not with the toss threshold.
 	const CARD_ARRIVAL_OFFSET = 0.02;
 
-	// The timeline waypoints, in scroll order: first "The Void" — where the title glyphs
-	// begin drifting apart (the glyph drift threshold), an instant trigger so it takes no
-	// arrival nudge — then one marker per project at the scroll fraction it tosses in at.
+	// The timeline waypoints, evenly spaced down the rail: "The Void" (where the title
+	// glyphs begin drifting apart, an instant trigger with no arrival nudge), one marker
+	// for the services at the first card's arrival, then the team.
 	const timelinePoints = [
 		{ title: 'The Void', threshold: DRIFT_THRESHOLD },
-		...cardDefs.map((d) => ({
-			title: d.title,
-			threshold: d.threshold,
-			arrivalOffset: CARD_ARRIVAL_OFFSET
-		})),
-		// Also needs the arrival nudge, but for the opposite reason: exiting a card is a
-		// strict `progress > exitThreshold` check (project-card.ts), so a seek that lands
-		// exactly on the threshold — same value as this marker's own — never actually
-		// crosses it and leaves the Constellation graph stuck formed.
+		{ title: 'What We Do', threshold: SERVICES_IN, arrivalOffset: CARD_ARRIVAL_OFFSET },
+		// Needs the nudge too: a card exits on a strict `progress > exitThreshold`
+		// (project-card.ts), so a seek landing exactly on it would leave the cards up.
 		{ title: 'Meet The Team', threshold: EXIT_THRESHOLD, arrivalOffset: CARD_ARRIVAL_OFFSET }
 	];
 
@@ -174,111 +148,41 @@
 	// Svelte action — tag any element that should react to the cursor at rest.
 	const nudge = (el: HTMLElement) => ({ destroy: nudgeField.register(el) });
 
-	// --- Constellation card effect: the relationship graph ---------------------
-	// When the Constellation card tosses in, pull the scattered glyphs into a graph
-	// centered on it; tear it down when it leaves. RelationGraph is generic over
-	// bodies, so it links the glyphs, the GitHub button, and the card without any of
-	// them knowing about each other — the composition root wires them up here.
-	const graph = new RelationGraph();
+	// --- The services line -------------------------------------------------------
+	// The RelationGraph pulls the cards on screen into a jagged line floating across the
+	// middle: each card springs toward its own zigzag slot (the graph's anchor pull, the
+	// same spring that pinned the old project card). No links, so nothing is drawn between
+	// them. Rebuilt as each card arrives or leaves.
+	const graph = new RelationGraph({
+		repulsion: 0.12, // the slots space the cards; keep the fan-out from shoving them off
+		repulsionRadius: 40,
+		pulseInterval: 0,
+		nodeAnchorStiffness: 0.01,
+		nodeAnchorDamping: 0.84
+	});
 	stage.add(graph);
 
-	// Pin the card and blow the glyphs off it in a direction, so the graph stays clear
-	// of the card and reads well: card on the left with the flow going right on desktop
-	// (room to spread sideways), card at the bottom with the flow going up on mobile.
-	// Both re-evaluated each frame, so they follow resizes and rotation.
-	graph.hubAnchor = (w, h) =>
-		w >= 768
-			? { x: w * 0.22, y: h * 0.5 } // desktop: card on the left
-			: { x: w * 0.5, y: h * 0.8 }; // mobile: card at the bottom
-	graph.flowDirection = (w) =>
-		w >= 768
-			? { x: 1, y: 0 } // desktop: flow right
-			: { x: 0, y: -1 }; // mobile: flow up
-	// Narrow screens stack the words vertically, so pull the spine much tighter there:
-	// shorter rest length and a much stiffer link so it actually holds against the
-	// repulsion instead of stretching tall.
-	graph.linkLengthFor = (w) => (w >= 768 ? 120 : 38);
-	graph.linkStiffnessFor = (w) => (w >= 768 ? 0.006 : 0.07);
-	// The card-to-V "maps to" edge: pull it in close on mobile like the spine.
-	graph.hubLengthFor = (w) => (w >= 768 ? 330 : 90);
-
-	// Element refs per word (indexed by the contiguous word id, then by position),
-	// filled by `driftNode` so the spec can resolve each word's letters to their
-	// live bodies at activation time.
-	const wordEls: HTMLElement[][] = [];
-
-	// Like `drift`, but also files the element under its word so it can become a
-	// graph node. Spaces (meta === null) stay plain drifters, not nodes.
-	const driftNode = (el: HTMLElement, meta: CharMeta) => {
-		const destroy = glyphs.register(el);
-		if (meta) (wordEls[meta.word] ??= [])[meta.pos] = el;
-		return { destroy };
+	// Desktop: across the screen, alternating above and below the middle. Narrow screens:
+	// down the screen, alternating left and right of centre.
+	const slotFor = (slot: number) => (w: number, h: number) => {
+		const t = cards.length > 1 ? slot / (cards.length - 1) : 0.5;
+		const up = slot % 2 === 0;
+		return w >= 768
+			? { x: w * (0.2 + 0.6 * t), y: h * (up ? 0.39 : 0.61) }
+			: { x: w * (up ? 0.4 : 0.6), y: h * (0.18 + 0.64 * t) };
 	};
-
-	// The spine: the relationship between each consecutive pair of words, a
-	// dependency-grammar reading ("language as a graph"). Aligned to word order
-	// (Void, Projects, AI-centric, projects, from, a, developer, collective).
-	const LINK_LABELS = [
-		'modifies', // Void -> Projects
-		'elaborated by', // Projects -> AI-centric
-		'describes', // AI-centric -> projects
-		'extends', // projects -> from
-		'introduces', // from -> a
-		'scopes', // a -> developer
-		'modifies' // developer -> collective
-	];
-	const constellationCard = cards.find((c) => c.title === 'Constellation');
-
-	function buildConstellationSpec(): GraphSpec | null {
-		const clusters: GraphSpec['clusters'] = [];
-		for (const els of wordEls) {
-			if (!els) continue;
-			const nodes = els
-				.map((el) => glyphs.bodyFor(el))
-				.filter((body): body is NonNullable<typeof body> => body != null)
-				.map((body) => ({ body }));
-			if (nodes.length === 0) continue;
-			clusters.push({ nodes, intraLabel: 'precedes' }); // each letter precedes the next
-		}
-		if (clusters.length === 0) return null;
-
-		// One link from the Constellation card out to the V of Void (the first cluster's
-		// anchor), opted in via its hubLabel. No other word ties to the card.
-		clusters[0].hubLabel = 'maps to';
-
-		// Reconnect consecutive clusters into one chain.
-		const links: GraphLink[] = [];
-		for (let i = 0; i < clusters.length - 1; i++) {
-			links.push({ from: i, to: i + 1, label: LINK_LABELS[i] ?? 'relates to' });
-		}
-
-		// The card is the hub (its one link is to Void) and also repels the glyphs.
-		const cardBody = constellationCard?.actor.body;
-		const hub = cardBody ? { body: cardBody } : undefined;
-
-		return { clusters, links, hub };
+	function rebuildServicesLine() {
+		graph.deactivate();
+		const live = cards.filter((c) => cardStates[c.title] === 'active' && c.actor.body);
+		if (live.length === 0) return;
+		graph.activate({
+			clusters: live.map((c) => ({ nodes: [{ body: c.actor.body!, anchor: slotFor(c.slot) }] }))
+		});
 	}
 
-	// The Constellation card's arrival is a little timed scene, played on the stage's
-	// frame clock via `stage.schedule` (one cancellable seam for "over time" effects,
-	// not stray setTimeouts): the card crashes in SOLID and bulldozes the drifting
-	// glyphs around (the chaos); when the graph forms the card stops colliding so the
-	// letters can pull into formation straight through it; once it has settled the card
-	// collides again so it has real presence in the constellation.
-	const SCENE = {
-		graphFormMs: 1100, // card has shoved the glyphs around; now the graph forms + the card opens
-		cardOpenMs: 1600 // how long the card stays non-colliding after that, so the formation settles
-	};
-	let sceneCues: Array<() => void> = []; // cancel handles for the in-flight scene
-	const clearScene = () => {
-		for (const cancel of sceneCues) cancel();
-		sceneCues = [];
-	};
-
-	// The GitHub button docks at the bottom only while a project card is on screen, so
-	// count cards in flight and toggle the dock as the first arrives / last leaves.
-	// Cards go active -> ejecting -> dormant, so count up on 'active', down on
-	// 'ejecting'. The Constellation card additionally plays its arrival scene.
+	// The GitHub button docks at the bottom only while a card is on screen, so count cards
+	// in flight and toggle the dock as the first arrives / last leaves. Cards go active ->
+	// ejecting -> dormant, so count up on 'active', down on 'ejecting'.
 	let cardsOnScreen = 0;
 	// Latest state per card, by title — the source of truth the introspection hook
 	// (`window.driftState()`) reports, so tests assert on real state, not DOM output.
@@ -289,30 +193,7 @@
 			if (state === 'active') cardsOnScreen++;
 			else if (state === 'ejecting') cardsOnScreen = Math.max(0, cardsOnScreen - 1);
 			glyphs.setBottomBiasActive(cardsOnScreen > 0);
-
-			if (c === constellationCard) {
-				if (state === 'active') {
-					clearScene();
-					// The card arrives solid (default) and shoves the glyphs around for a beat.
-					sceneCues = [
-						// Then the graph forms and the card opens up (non-colliding) so the letters
-						// can pull into formation through it. The spec is built at fire time, so it
-						// captures where the bodies actually scattered to.
-						stage.schedule(SCENE.graphFormMs, () => {
-							const spec = buildConstellationSpec();
-							if (spec) graph.activate(spec);
-							constellationCard.actor.setColliding(false);
-						}),
-						// Once the formation has settled, the card collides again so it has presence.
-						stage.schedule(SCENE.graphFormMs + SCENE.cardOpenMs, () =>
-							constellationCard.actor.setColliding(true)
-						)
-					];
-				} else if (state === 'ejecting') {
-					clearScene(); // left mid-scene — cancel whatever hasn't played yet
-					graph.deactivate();
-				}
-			}
+			if (state !== 'dormant') rebuildServicesLine();
 		};
 	}
 
@@ -367,7 +248,7 @@
 		// A click that beats the physics load waits for it; if Matter never arrives,
 		// open the tab anyway rather than swallowing the click.
 		event.preventDefault();
-		const target = githubRef;
+		const target = warpTargetRef ?? githubRef;
 		stage.init().then(
 			() =>
 				glyphs.warp(target, () => {
@@ -465,12 +346,9 @@
 		w.driftDebug = (on = true) => (on ? stage.enableDebug() : stage.disableDebug());
 		w.driftState = () => {
 			const r = githubRef?.getBoundingClientRect();
-			const cardBody = constellationCard?.actor.body ?? null;
 			return {
 				cards: cards.map((c) => ({ title: c.title, state: cardStates[c.title] ?? 'dormant' })),
 				graph: { formed: graph.formed },
-				// null = no live body (dormant); otherwise whether it currently collides.
-				constellationColliding: cardBody ? !cardBody.isSensor : null,
 				dock: {
 					active: cardsOnScreen > 0,
 					buttonCenter: r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null
@@ -486,7 +364,6 @@
 			cancelIdle();
 			delete w.driftDebug;
 			delete w.driftState;
-			clearScene();
 			stage.destroy();
 			nudgeField.destroy();
 		};
@@ -552,7 +429,7 @@
 					aria-label={heroTitle}
 				>
 					{#each titleChars as ch, i (i)}<span
-							use:driftNode={titleMeta[i]}
+							use:drift
 							use:nudge
 							aria-hidden="true"
 							style="display:inline-block;white-space:pre">{ch === ' ' ? '\u00A0' : ch}</span
@@ -563,7 +440,7 @@
 					aria-label={heroSubtitle}
 				>
 					{#each subtitleChars as ch, i (i)}<span
-							use:driftNode={subtitleMeta[i]}
+							use:drift
 							use:nudge
 							aria-hidden="true"
 							style="display:inline-block;white-space:pre">{ch === ' ' ? '\u00A0' : ch}</span
@@ -573,29 +450,41 @@
 			<!-- Deliberately outside the fading div above: unlike the title/subtitle, the
 			     GitHub button should stay up (and clickable) through the Meet The Team
 			     section - z-20 lifts it above that section's own z-10 panel. -->
-			<div use:drift bind:this={githubRef} class="relative z-20 inline-block">
-				<Button
-					href={GITHUB_URL}
-					target="_blank"
-					rel="noopener noreferrer"
-					draggable={false}
-					variant="ghost"
-					size="lg"
-					class="group/github h-auto cursor-pointer gap-2.5 px-5 py-3 text-xl font-semibold text-primary hover:bg-primary/10 hover:text-primary"
-					onclick={warpToGithub}
+			<div
+				use:drift
+				bind:this={githubRef}
+				class="relative z-20 flex flex-col items-center gap-1 sm:flex-row sm:gap-3"
+			>
+				<a
+					href="/services"
+					draggable="false"
+					class="inline-flex h-12 items-center rounded-full bg-primary-strong px-6 text-lg font-semibold whitespace-nowrap text-white hover:bg-primary-strong/85"
+					>See what we do</a
 				>
-					<svg
-						class="size-6 transition-transform group-hover/github:scale-110"
-						viewBox="0 0 24 24"
-						fill="currentColor"
-						aria-hidden="true"
+				<span bind:this={warpTargetRef} class="inline-block">
+					<Button
+						href={GITHUB_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						draggable={false}
+						variant="ghost"
+						size="lg"
+						class="group/github h-auto cursor-pointer gap-2.5 px-5 py-3 text-xl font-semibold text-primary hover:bg-primary/10 hover:text-primary"
+						onclick={warpToGithub}
 					>
-						<path
-							d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
-						/>
-					</svg>
-					Warp to Github
-				</Button>
+						<svg
+							class="size-6 transition-transform group-hover/github:scale-110"
+							viewBox="0 0 24 24"
+							fill="currentColor"
+							aria-hidden="true"
+						>
+							<path
+								d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+							/>
+						</svg>
+						Warp to Github
+					</Button>
+				</span>
 			</div>
 		</div>
 		{#each cards as card (card.title)}
@@ -603,7 +492,9 @@
 				actor={card.actor}
 				title={card.title}
 				desc={card.desc}
-				repo={card.repo}
+				href={card.href}
+				cta={card.cta}
+				price={card.price}
 				class={card.class}
 			/>
 		{/each}
@@ -613,7 +504,7 @@
 			class:pointer-events-none={scrolled}
 			aria-hidden={scrolled}
 		>
-			<span class="text-sm tracking-wide opacity-70">Scroll for our work</span>
+			<span class="text-sm tracking-wide opacity-70">Scroll for what we do</span>
 			<ChevronDown class="size-6 animate-bounce opacity-70" />
 		</div>
 		<div
@@ -643,6 +534,11 @@
 					</div>
 				{/each}
 			</div>
+			<a
+				href="/services"
+				class="mt-8 inline-flex h-11 items-center rounded-full border border-foreground/20 bg-background/40 px-6 text-sm font-semibold backdrop-blur-sm hover:border-primary/60 hover:text-primary"
+				>Work with us: see our services →</a
+			>
 		</div>
 	</Section>
 	<div class="h-1250"></div>

@@ -32,6 +32,7 @@ export type CardConfig = {
 	uprightStiffness: number;
 	/** Angular spring damping. */
 	uprightDamping: number;
+	fadeOutMs: number; // above 0, a leaving card fades out where it floats over this long instead of falling out the bottom
 };
 
 export const CARD_DEFAULTS: Omit<CardConfig, 'threshold'> = {
@@ -43,7 +44,8 @@ export const CARD_DEFAULTS: Omit<CardConfig, 'threshold'> = {
 	ejectSpeed: 2,
 	ejectGravity: 0.12, // gentle sustained fall: heavy and sluggish out the bottom (terminal ~7 px/step)
 	uprightStiffness: 0.02, // gentle pull back to 0° so text stays readable while it bobs
-	uprightDamping: 0.9
+	uprightDamping: 0.9,
+	fadeOutMs: 0
 };
 
 type State = 'dormant' | 'active' | 'ejecting';
@@ -63,6 +65,7 @@ export class ProjectCard implements Actor {
 
 	private state: State = 'dormant';
 	private body_: Matter.Body | null = null;
+	private cancelFade: (() => void) | null = null; // set while a fade-out is playing
 
 	/**
 	 * Notified whenever the card changes state ('active' when it tosses in,
@@ -136,7 +139,7 @@ export class ProjectCard implements Actor {
 		}
 
 		if (exited && this.state === 'active') this.eject();
-		else if (past && this.state === 'dormant') this.toss();
+		else if (past && !exited && this.state === 'dormant') this.toss();
 		else if (!past && this.state === 'active') this.eject();
 	}
 
@@ -146,7 +149,7 @@ export class ProjectCard implements Actor {
 		// the mess. On the way out we let it tumble freely.
 		if (this.state === 'active') {
 			uprightTorque(this.body_, this.cfg.uprightStiffness, this.cfg.uprightDamping);
-		} else if (this.state === 'ejecting') {
+		} else if (this.state === 'ejecting' && !this.cancelFade) {
 			// Sustain a downward pull so frictionAir + zero-g can't strand the card
 			// mid-screen; it keeps accelerating until it clears the bottom and retires.
 			matter().Body.setVelocity(this.body_, {
@@ -164,7 +167,11 @@ export class ProjectCard implements Actor {
 		this.el.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${deg}deg)`;
 
 		// Ejecting: once the card has fully fallen past the bottom, retire it.
-		if (this.state === 'ejecting' && this.body_.position.y - this.h / 2 > ctx.height) {
+		if (
+			this.state === 'ejecting' &&
+			!this.cancelFade &&
+			this.body_.position.y - this.h / 2 > ctx.height
+		) {
 			this.retire();
 		}
 	}
@@ -218,16 +225,27 @@ export class ProjectCard implements Actor {
 		// Pass through everything on the way out: as a sensor it still falls but stops
 		// colliding, so it can't get jammed by a glyph pinned between it and a wall.
 		this.body_.isSensor = true;
-		matter().Body.setVelocity(this.body_, { x: this.body_.velocity.x, y: this.cfg.ejectSpeed });
+		if (this.cfg.fadeOutMs > 0 && this.el) {
+			// Fade where it floats, like the hero title, then retire.
+			this.el.style.transition = `opacity ${this.cfg.fadeOutMs}ms ease`;
+			this.el.style.opacity = '0';
+			this.el.style.pointerEvents = 'none';
+			this.cancelFade = this.stage.schedule(this.cfg.fadeOutMs, () => this.retire());
+		} else {
+			matter().Body.setVelocity(this.body_, { x: this.body_.velocity.x, y: this.cfg.ejectSpeed });
+		}
 		this.stage.wake();
 	}
 
 	/** Remove the body and reset to dormant/off-screen. */
 	private retire() {
+		this.cancelFade?.();
+		this.cancelFade = null;
 		if (this.body_) this.stage?.removeBody(this.body_);
 		this.body_ = null;
 		this.setState('dormant');
 		if (this.el) {
+			this.el.style.transition = '';
 			this.el.style.opacity = '0';
 			this.el.style.pointerEvents = 'none'; // dormant: don't block the hero beneath
 			this.el.style.transform = '';
