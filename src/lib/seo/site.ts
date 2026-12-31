@@ -1,6 +1,7 @@
 // Absolute URLs, page meta and structured data for search engines and AI agents.
 // Everything here is assembled from the content modules so it cannot drift from
 // the page copy.
+import { TRAINING_GROUPS } from '$lib/content/training.js';
 import { CAUSES, CONTACT_EMAIL, PRICING, STATIC_SITE } from '$lib/content/websites.js';
 
 export const SITE_ORIGIN = 'https://voidprojects.ai';
@@ -44,6 +45,14 @@ export const PAGES = {
 			height: 630,
 			alt: 'Void Projects: Custom websites for businesses and causes. voidprojects.ai/websites'
 		}
+	},
+	training: {
+		path: '/training',
+		title: 'AI training for individuals, small businesses and enterprises | Void Projects',
+		description:
+			'Hands-on AI training from engineers who use it every day: one-on-one sessions, team workshops and AI rollouts. Remote anywhere, or in person from Memphis.',
+		summary:
+			'Hands-on AI training from Void Projects engineers, on your own work. Packages for individuals (one-on-one sessions and coaching), small businesses (a walkthrough, team workshops, and building one AI workflow with training), and enterprises (leadership briefings, team rollouts, and building AI into existing systems). Remote anywhere or in person; based in Memphis, Tennessee.'
 	},
 	causes: {
 		path: CAUSES.href,
@@ -175,5 +184,30 @@ export function causesJsonLd(): JsonLd {
 			description: CAUSES.promise.join(' '),
 			url: absoluteUrl(`${PAGES.causes.path}#contact`)
 		}
+	};
+}
+
+// One Service per training audience, each package an Offer, priced where the package has a set price.
+export function trainingJsonLd(): JsonLd {
+	return {
+		'@context': CONTEXT,
+		'@graph': [
+			organization(),
+			...TRAINING_GROUPS.map((group) => ({
+				'@type': 'Service',
+				name: `AI training ${group.title.toLowerCase()}`,
+				serviceType: 'AI training',
+				url: absoluteUrl(`${PAGES.training.path}#${group.id}`),
+				description: group.lead,
+				provider: { '@id': ORGANIZATION_ID },
+				offers: group.packages.map((pkg) => ({
+					'@type': 'Offer',
+					name: pkg.name,
+					description: [pkg.suits, pkg.body, pkg.priceNote].filter(Boolean).join(' '),
+					url: absoluteUrl(`${PAGES.training.path}#contact`),
+					...(pkg.usd === undefined ? {} : { price: pkg.usd, priceCurrency: 'USD' })
+				}))
+			}))
+		]
 	};
 }
