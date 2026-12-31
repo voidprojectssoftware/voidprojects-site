@@ -103,7 +103,11 @@
 	].map((d, i) => ({ ...d, slot: i, threshold: SERVICES_IN + i * SERVICE_STEP }));
 	const cards = cardDefs.map((d) => ({
 		...d,
-		actor: new ProjectCardActor({ threshold: d.threshold, exitThreshold: EXIT_THRESHOLD })
+		actor: new ProjectCardActor({
+			threshold: d.threshold,
+			exitThreshold: EXIT_THRESHOLD,
+			fadeOutMs: 700 // matches the hero title's fade
+		})
 	}));
 	for (const c of cards) stage.add(c.actor);
 
