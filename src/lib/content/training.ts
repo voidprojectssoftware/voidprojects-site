@@ -85,8 +85,8 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 			},
 			{
 				name: 'Team Workshop',
-				suits: 'Teams of 2 to 20 who should all be on the same page.',
-				body: 'A half-day, hands-on session at your place, on the tools you already pay for and your own examples. Includes a one-page cheat sheet and simple rules for what not to paste into AI.',
+				suits: 'Teams of 2 to 20.',
+				body: 'A half-day, hands-on session, on-site at your office or online, using the tools you already pay for and your own examples. Includes a one-page cheat sheet and simple rules for what not to paste into AI.',
 				price: '$1,200',
 				usd: 1200,
 				priceNote: 'Up to 10 people. Groups of 11 to 20 get a second trainer, for $2,400.'
@@ -142,7 +142,7 @@ export const TRAINING_SUPPORT = {
 // travel is added to the quote.
 export const TRAINING_FORMATS = {
 	title: 'Remote or in person',
-	body: 'We’re based in Memphis and train companies anywhere. Every package runs over video or at your place. In the Memphis area, in person costs the same as remote. Farther away, we add travel and tell you the total before you book.'
+	body: 'We’re based in Memphis and train companies anywhere. Every package runs online or on-site at your office. In the Memphis area, in person costs the same as remote. Farther away, we add travel and tell you the total before you book.'
 };
 
 export const TRAINING_CONTACT = {
