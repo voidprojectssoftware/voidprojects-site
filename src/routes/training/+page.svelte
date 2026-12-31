@@ -234,7 +234,6 @@
 				</span>
 				<h2 class="pt-1 text-2xl font-bold tracking-tight">{TRAINING_SUPPORT.title}</h2>
 				<p class="leading-relaxed text-foreground/65">{TRAINING_SUPPORT.body}</p>
-				<p class="text-2xl font-bold tracking-tight">{TRAINING_SUPPORT.price}</p>
 			</div>
 		</GlassCard>
 	</Section>

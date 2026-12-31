@@ -136,8 +136,7 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 
 export const TRAINING_SUPPORT = {
 	title: 'Ongoing support, with any package',
-	body: 'A monthly check-in and help by text or email as your team’s questions come up, so the training sticks.',
-	price: '$300 a month'
+	body: 'A monthly check-in and help by text or email as your team’s questions come up, so the training sticks.'
 };
 
 // Remote and in-person. In person costs the same as remote in the Memphis area; elsewhere,
