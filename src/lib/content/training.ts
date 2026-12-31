@@ -179,7 +179,7 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 			steps: [
 				{
 					name: 'Leadership Briefing',
-					body: 'Leaders decide where AI belongs and set the guardrails.'
+					body: 'Leaders decide where AI belongs and set the guardrails. Free with the bundle.'
 				},
 				{
 					name: 'Team Enablement',
@@ -192,7 +192,7 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 			],
 			price: 'Quoted',
 			priceNote:
-				'Comes with a 10-hour Support Block. The briefing and one Team Enablement group come to $3,600; AI Implementation is quoted on top.'
+				'The Leadership Briefing is free, and the bundle comes with a 10-hour Support Block. Team Enablement is $2,400 per group; AI Implementation is quoted.'
 		}
 	}
 ];
