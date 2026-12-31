@@ -79,7 +79,7 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 			{
 				name: 'AI Walkthrough',
 				suits: 'Owners who don’t know where AI fits yet.',
-				body: 'An engineer spends a morning with you and your staff, sees where the time goes, and picks the three tasks AI can help with first. You get a short written plan in plain words.',
+				body: 'An engineer spends a morning with you and your staff, sees where the time goes, and picks the three tasks AI can help with first.',
 				price: '$900',
 				usd: 900
 			},
