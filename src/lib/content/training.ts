@@ -111,15 +111,13 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 				suits: 'Teams of 2 to 20.',
 				body: 'A half-day, hands-on session, on-site at your office or online. Together we add AI automation to your team’s existing processes, so everyone leaves with those processes already improved and comfortable enough to use AI day to day.',
 				price: '$1,200',
-				usd: 1200,
-				priceNote: 'Up to 10 people. Groups of 11 to 20 get a second trainer, for $2,400.'
+				usd: 1200
 			},
 			{
 				name: 'Build and Train',
 				suits: 'Businesses ready to automate real work with AI.',
 				body: 'We take a manual workflow at your company, automate it with AI and train the people who run it. When we’re done, that work takes less time and effort. Includes 30 days of follow-up.',
-				price: 'From $3,000',
-				priceNote: 'Priced once we’ve seen the workflow.'
+				price: 'From $3,000'
 			}
 		],
 		bundle: {
