@@ -106,7 +106,7 @@
 		>
 			<h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Packages</h2>
 			<p class="text-lg leading-relaxed text-balance text-foreground/65">
-				Every package can add ongoing support once the training ends.
+				Any package can add AI Rollout Support whenever you need it.
 			</p>
 		</div>
 	</Section>
@@ -232,6 +232,7 @@
 				</span>
 				<h2 class="pt-1 text-2xl font-bold tracking-tight">{TRAINING_SUPPORT.title}</h2>
 				<p class="leading-relaxed text-foreground/65">{TRAINING_SUPPORT.body}</p>
+				<p class="text-2xl font-bold tracking-tight">{TRAINING_SUPPORT.price}</p>
 			</div>
 		</GlassCard>
 	</Section>

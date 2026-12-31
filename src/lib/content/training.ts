@@ -113,7 +113,10 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 			name: 'AI Rollout Bundle',
 			body: 'All three, in order, so AI takes hold across the company and keeps paying off.',
 			steps: [
-				{ name: 'AI Walkthrough', body: 'Start with the owner and find where AI fits first.' },
+				{
+					name: 'AI Walkthrough',
+					body: 'Start with the owner and find where AI fits first. Free with the bundle.'
+				},
 				{
 					name: 'Team Workshop',
 					body: 'Bring one or more of your teams into AI on their own processes.'
@@ -123,8 +126,9 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 					body: 'Build out automations with those teams and keep training to get the most from them.'
 				}
 			],
-			price: 'From $5,100',
-			priceNote: 'Includes one Team Workshop for up to 10 people. More teams add workshops.'
+			price: 'From $4,200',
+			priceNote:
+				'The AI Walkthrough is free, and you get 5 hours of AI Rollout Support in the first month. Includes one Team Workshop for up to 10 people; more teams add workshops.'
 		},
 		note: 'Already have a website with us? Your walkthrough can include what your site could do with AI, like answering questions or taking bookings.'
 	},
@@ -161,8 +165,9 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 ];
 
 export const TRAINING_SUPPORT = {
-	title: 'Ongoing support, with any package',
-	body: 'A monthly check-in and help by text or email as your team’s questions come up, so the training sticks.'
+	title: 'AI Rollout Support',
+	body: 'Ask us anything about AI, get on a call to work out a good approach, or bring us whatever comes up as you put AI to work. Open to anyone, with or without a package.',
+	price: '$150 an hour'
 };
 
 // Remote and in-person. In person costs the same as remote in the Memphis area; elsewhere,
