@@ -1,0 +1,121 @@
+{
+	"name": "Sandra Kelly Interior Design",
+	"current": "https://www.sandrakellyinteriordesign.com/",
+	"preview": "https://sandrakellyinteriordesign-website.pages.dev/",
+	"comparison": "https://sandrakellyinteriordesign-website.pages.dev/site-comparison/",
+	"sides": {
+		"before": "Your site today",
+		"after": "The new site"
+	},
+	"projects": 47,
+	"measured": {
+		"before": "December 6, 2026",
+		"after": "December 6, 2026",
+		"crawled": "December 2, 2026",
+		"lighthouse": "13.6.0",
+		"commit": "e005897"
+	},
+	"source": {
+		"commit": "c52a77c",
+		"audit": "docs/discovery/seo-audit/2026-12-07/result.json",
+		"everyPage": "docs/discovery/seo-audit/2026-12-07/every-page.json",
+		"aeoLive": "docs/discovery/aeo/2026-12-06/result.json",
+		"aeoLaunch": "docs/discovery/aeo/2026-12-07/result.json"
+	},
+	"glance": {
+		"heading": "The short version",
+		"cards": {
+			"weight": {
+				"title": "What a phone downloads to open your home page",
+				"before": "30.5 MB",
+				"after": "374 KB",
+				"note": "About 82 times less to download. Your home page sends every photograph at full size before the visitor has scrolled."
+			},
+			"lcp": {
+				"title": "Wait for the main picture, on a slow phone connection",
+				"before": "132 seconds",
+				"after": "2.0 seconds",
+				"note": "Google calls a page fast when this is under 2.5 seconds. This is the test's slow connection, not your Wi-Fi at home."
+			},
+			"call": {
+				"title": "Pages where a visitor can tap to call you",
+				"before": "0 of 59",
+				"after": "55 of 55",
+				"note": "Your phone number is written on one of your 59 pages, and it is not a link there either."
+			},
+			"photographs": {
+				"title": "Photographs with a description in words",
+				"before": "1 of 936",
+				"after": "416 of 471",
+				"note": "The description is what Google Images and a blind visitor get instead of the picture. The 55 without one on the new site are a small decorative mark at the foot of each page, not photographs."
+			},
+			"assistants": {
+				"title": "AI crawlers turned away",
+				"before": "3 of 7",
+				"after": "0 of 7",
+				"note": "Your site's host answers GPTBot, ClaudeBot and CCBot with a refusal (code 403). Nothing in your own settings shows it."
+			},
+			"facts": {
+				"title": "What your home page tells a first-time visitor",
+				"before": "2 of 27",
+				"after": "8 of 27",
+				"note": "Out of 27 things somebody would look for there: who you are, what you do, how you work, where, and how to reach you."
+			}
+		},
+		"numbers": {
+			"goodLcpSeconds": 2.5,
+			"home": {
+				"bytes": {
+					"before": 30516056,
+					"after": 373542
+				},
+				"lcpMs": {
+					"before": 131708.37200000003,
+					"after": 2028.7341000000001
+				}
+			},
+			"lcpGood": {
+				"before": 0,
+				"after": 5,
+				"of": 5
+			},
+			"pages": {
+				"before": 59,
+				"after": 55
+			},
+			"statesPhone": {
+				"before": 1,
+				"after": 55
+			},
+			"withPhoneLink": {
+				"before": 0,
+				"after": 55
+			},
+			"images": {
+				"before": 936,
+				"after": 471
+			},
+			"imagesDescribed": {
+				"before": 1,
+				"after": 416
+			},
+			"crawlers": {
+				"asked": 7,
+				"refusedBefore": ["GPTBot", "ClaudeBot", "CCBot"],
+				"refusedAfter": []
+			},
+			"homeFacts": {
+				"slug": "home",
+				"expected": 27,
+				"text": {
+					"before": 2,
+					"after": 8
+				},
+				"lost": ["service.virtual-design"]
+			}
+		}
+	},
+	"honest": {
+		"heading": "Where the new site is no better, or worse"
+	}
+}
