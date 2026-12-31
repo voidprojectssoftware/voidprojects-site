@@ -1,0 +1,197 @@
+<script lang="ts">
+	import { Building2, LifeBuoy, MapPin, Store, User } from '@lucide/svelte';
+	import { SiteHeader } from '$lib/components/site-header/index.js';
+	import OrbitMark from '$lib/brand/OrbitMark.svelte';
+	import { Section } from '$lib/components/voidprojects/section/index.js';
+	import { GlassCard } from '$lib/components/voidprojects/glass-card/index.js';
+	import { ContactForm } from '$lib/components/contact-form/index.js';
+	import { JsonLd } from '$lib/components/json-ld/index.js';
+	import { PageMeta } from '$lib/components/page-meta/index.js';
+	import {
+		TRAINING_CONTACT,
+		TRAINING_FORMATS,
+		TRAINING_GROUPS,
+		TRAINING_HERO,
+		TRAINING_INTRO,
+		TRAINING_STEPS,
+		TRAINING_SUPPORT
+	} from '$lib/content/training.js';
+	import { PAGES, trainingJsonLd } from '$lib/seo/site.js';
+
+	const GROUP_ICONS = { individuals: User, 'small-businesses': Store, enterprises: Building2 };
+	const link = 'font-medium text-primary underline-offset-4 hover:underline';
+	let contactSent = $state(false);
+</script>
+
+<svelte:head>
+	<PageMeta meta={PAGES.training} />
+	<JsonLd data={trainingJsonLd()} />
+</svelte:head>
+
+<SiteHeader />
+
+<main id="main-content" class="flex flex-col">
+	<!-- Order follows the visitor's questions: what is it, how does it go, which package
+	     is mine and what it costs, remote or in person, let's talk. -->
+	<Section
+		wide
+		class="relative isolate items-center overflow-x-clip pt-24 pb-24 text-center sm:pt-36 sm:pb-32"
+	>
+		<div
+			class="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center overflow-hidden"
+			aria-hidden="true"
+		>
+			<OrbitMark class="size-[22rem] opacity-[0.06] sm:size-[34rem]" />
+		</div>
+		<h1 class="text-4xl font-bold tracking-tight sm:text-6xl">{TRAINING_HERO.title}</h1>
+		<p
+			class="max-w-3xl pt-6 text-2xl font-semibold tracking-tight text-balance text-primary sm:text-3xl"
+		>
+			{TRAINING_HERO.tagline}
+		</p>
+		<p class="pt-4 text-foreground/65">{TRAINING_HERO.where}</p>
+		<div class="flex flex-wrap justify-center gap-3 pt-10">
+			<a
+				href="#contact"
+				class="inline-flex h-11 items-center rounded-full bg-primary-strong px-6 text-sm font-semibold text-white hover:bg-primary-strong/85"
+				>Start the conversation</a
+			>
+			<a
+				href="#packages"
+				class="inline-flex h-11 items-center rounded-full border border-foreground/15 px-6 text-sm font-semibold hover:bg-foreground/5"
+				>See the packages</a
+			>
+		</div>
+		<ul class="flex flex-wrap justify-center gap-2 pt-8 text-sm">
+			{#each TRAINING_GROUPS as g (g.id)}
+				<li>
+					<a
+						href="#{g.id}"
+						class="inline-flex items-center rounded-full bg-foreground/6 px-3.5 py-1.5 text-foreground/75 ring-1 ring-foreground/10 hover:text-foreground hover:ring-primary/40"
+						>{g.title}</a
+					>
+				</li>
+			{/each}
+		</ul>
+	</Section>
+
+	<Section wide class="pb-24">
+		<div class="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center lg:gap-16">
+			<div class="flex flex-col gap-4">
+				<h2 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+					{TRAINING_INTRO.title}
+				</h2>
+				{#each TRAINING_INTRO.body as line, i (line)}
+					<p
+						class="leading-relaxed {i === 0 ? 'text-lg text-foreground/70' : 'text-foreground/65'}"
+					>
+						{line}
+					</p>
+				{/each}
+			</div>
+			<ol class="grid gap-4 sm:grid-cols-2" aria-label="How training runs">
+				{#each TRAINING_STEPS as step, i (step.title)}
+					<li>
+						<GlassCard class="h-full gap-2 p-5">
+							<span
+								class="grid size-9 place-items-center rounded-lg bg-primary/15 text-sm font-bold text-primary"
+								aria-hidden="true">{i + 1}</span
+							>
+							<h3 class="pt-1 font-semibold">{step.title}</h3>
+							<p class="text-sm leading-relaxed text-foreground/65">{step.body}</p>
+						</GlassCard>
+					</li>
+				{/each}
+			</ol>
+		</div>
+	</Section>
+
+	<Section wide class="pb-12">
+		<div
+			id="packages"
+			class="mx-auto flex max-w-2xl scroll-mt-24 flex-col items-center gap-3 pb-4 text-center"
+		>
+			<h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Packages</h2>
+			<p class="text-lg leading-relaxed text-balance text-foreground/65">
+				Pick where you are. Every package can add ongoing support once the training ends.
+			</p>
+		</div>
+	</Section>
+
+	{#each TRAINING_GROUPS as group (group.id)}
+		{@const Icon = GROUP_ICONS[group.id]}
+		<Section wide class="pb-20">
+			<div id={group.id} class="flex scroll-mt-24 flex-col gap-3 pb-8">
+				<span class="grid size-12 place-items-center rounded-2xl bg-primary/20 text-primary">
+					<Icon class="size-6" aria-hidden="true" />
+				</span>
+				<h2 class="pt-2 text-3xl font-bold tracking-tight">{group.title}</h2>
+				<p class="max-w-2xl text-lg leading-relaxed text-foreground/65">{group.lead}</p>
+			</div>
+			<div class="grid gap-5 {group.packages.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}">
+				{#each group.packages as pkg (pkg.name)}
+					<GlassCard class="gap-3 p-6">
+						<h3 class="text-xl font-semibold">{pkg.name}</h3>
+						<p class="text-sm font-medium text-primary">{pkg.suits}</p>
+						<p class="text-sm leading-relaxed text-foreground/65">{pkg.body}</p>
+						<div class="mt-auto flex flex-col gap-1 border-t border-foreground/10 pt-4">
+							<p class="text-2xl font-bold tracking-tight">{pkg.price}</p>
+							{#if pkg.priceNote}
+								<p class="text-xs leading-relaxed text-foreground/55">{pkg.priceNote}</p>
+							{/if}
+						</div>
+					</GlassCard>
+				{/each}
+			</div>
+			{#if group.note}
+				<p class="pt-6 text-sm leading-relaxed text-foreground/65">
+					{group.note}
+					<a href="/websites" class={link}>About our websites</a>
+				</p>
+			{/if}
+		</Section>
+	{/each}
+
+	<Section wide class="pb-24">
+		<GlassCard
+			id="formats"
+			class="grid scroll-mt-24 gap-10 p-6 sm:p-10 lg:grid-cols-2 lg:items-start lg:gap-16"
+		>
+			<div class="flex flex-col gap-3">
+				<span class="grid size-10 place-items-center rounded-xl bg-primary/15 text-primary">
+					<MapPin class="size-5" aria-hidden="true" />
+				</span>
+				<h2 class="pt-1 text-2xl font-bold tracking-tight">{TRAINING_FORMATS.title}</h2>
+				<p class="leading-relaxed text-foreground/65">{TRAINING_FORMATS.body}</p>
+			</div>
+			<div class="flex flex-col gap-3">
+				<span class="grid size-10 place-items-center rounded-xl bg-primary/15 text-primary">
+					<LifeBuoy class="size-5" aria-hidden="true" />
+				</span>
+				<h2 class="pt-1 text-2xl font-bold tracking-tight">{TRAINING_SUPPORT.title}</h2>
+				<p class="leading-relaxed text-foreground/65">{TRAINING_SUPPORT.body}</p>
+				<p class="text-2xl font-bold tracking-tight">{TRAINING_SUPPORT.price}</p>
+			</div>
+		</GlassCard>
+	</Section>
+
+	<Section wide class="items-center pb-24">
+		<div id="contact" class="w-full max-w-2xl scroll-mt-24">
+			<GlassCard class="gap-6 p-6 sm:p-10">
+				{#if !contactSent}
+					<div class="flex flex-col gap-2">
+						<h2 class="text-3xl font-bold tracking-tight">{TRAINING_CONTACT.title}</h2>
+						<p class="text-foreground/65">{TRAINING_CONTACT.body}</p>
+					</div>
+				{/if}
+				<ContactForm
+					bind:sent={contactSent}
+					initialKind="A business"
+					initialMessage={TRAINING_CONTACT.message}
+					legend="This is for"
+					placeholder="Who the training is for and what you'd like help with."
+				/>
+			</GlassCard>
+		</div>
+	</Section>
+</main>

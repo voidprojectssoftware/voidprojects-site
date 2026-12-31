@@ -13,6 +13,7 @@
 			label: 'Websites',
 			children: [{ href: '/websites/causes', label: 'Causes' }]
 		},
+		{ href: '/training', label: 'AI Training', short: 'AI' },
 		{ href: '/blog', label: 'Blog' },
 		{ href: '/about/brand', label: 'Our Brand', short: 'Brand' }
 	];

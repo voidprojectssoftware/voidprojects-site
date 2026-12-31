@@ -13,15 +13,27 @@
 		class: className = '',
 		compact = false,
 		initialKind = CONTACT_KINDS[0],
+		initialMessage = '', // seeds the message box; a ?preset= link still wins only when this is empty
+		legend = 'The site is for',
+		placeholder = "Who it's for, what it needs to do, any site you have today.",
 		// eslint-disable-next-line no-useless-assignment -- read by the parent through bind:sent
 		sent = $bindable(false) // true while the thank-you shows, so the surrounding card can drop its heading
-	}: { class?: string; compact?: boolean; initialKind?: ContactKind; sent?: boolean } = $props();
+	}: {
+		class?: string;
+		compact?: boolean;
+		initialKind?: ContactKind;
+		initialMessage?: string;
+		legend?: string;
+		placeholder?: string;
+		sent?: boolean;
+	} = $props();
 
 	let name = $state('');
 	let email = $state('');
 	// svelte-ignore state_referenced_locally
 	let kind = $state(initialKind); // seeded once; the visitor can change it
-	let message = $state('');
+	// svelte-ignore state_referenced_locally
+	let message = $state(initialMessage); // seeded once; the visitor can edit or clear it
 	let website = $state(''); // honeypot; people never see it
 	let status = $state<'idle' | 'sent' | 'error'>('idle');
 	let error = $state('');
@@ -110,7 +122,7 @@
 			</label>
 		</div>
 		<fieldset class="flex flex-col gap-2">
-			<legend class="{label} pb-1.5">The site is for</legend>
+			<legend class="{label} pb-1.5">{legend}</legend>
 			<div class="flex flex-wrap gap-2">
 				{#each CONTACT_KINDS as k (k)}
 					<label
@@ -127,11 +139,7 @@
 		</fieldset>
 		<label class="flex flex-col gap-1.5">
 			<span class={label}>Tell us about it</span>
-			<textarea
-				class="{field} min-h-28 resize-y"
-				bind:value={message}
-				required
-				placeholder="Who it's for, what it needs to do, any site you have today."
+			<textarea class="{field} min-h-28 resize-y" bind:value={message} required {placeholder}
 			></textarea>
 		</label>
 		<div class="sr-only" aria-hidden="true">
