@@ -148,15 +148,13 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 				suits: 'Departments rolling AI out to staff.',
 				body: 'Role-based training groups over several weeks, a usage policy your teams can follow, and people inside who keep it going.',
 				price: '$2,400 per group',
-				usd: 2400,
-				priceNote: 'Up to 15 people over four weeks. Larger rollouts add trainers.'
+				usd: 2400
 			},
 			{
 				name: 'AI Implementation',
 				suits: 'Organizations ready to build AI into their systems.',
 				body: 'Our engineers, with years of enterprise application work, build AI into an existing process or system and train the people who run it.',
-				price: 'Quoted',
-				priceNote: 'Priced from the system and the team it needs.'
+				price: 'Quoted'
 			}
 		]
 	}
