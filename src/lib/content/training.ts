@@ -188,7 +188,7 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 export const TRAINING_SUPPORT = {
 	title: 'AI Rollout Support',
 	body: 'Ask us anything about AI, get on a call to work out a good approach, or bring us whatever comes up as you put AI to work. Open to anyone, with or without a package.',
-	price: '$150 an hour'
+	price: 'Billed by the hour'
 };
 
 // Remote and in-person. In person costs the same as remote in the Memphis area; elsewhere,
