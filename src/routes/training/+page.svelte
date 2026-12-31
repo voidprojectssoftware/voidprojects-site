@@ -1,5 +1,13 @@
 <script lang="ts">
-	import { Building2, LifeBuoy, MapPin, ShieldCheck, Store, User } from '@lucide/svelte';
+	import {
+		BadgeCheck,
+		Building2,
+		LifeBuoy,
+		MapPin,
+		ShieldCheck,
+		Store,
+		User
+	} from '@lucide/svelte';
 	import { SiteHeader } from '$lib/components/site-header/index.js';
 	import OrbitMark from '$lib/brand/OrbitMark.svelte';
 	import { Section } from '$lib/components/voidprojects/section/index.js';
@@ -15,6 +23,7 @@
 		TRAINING_INTRO,
 		TRAINING_STEPS,
 		TRAINING_SUPPORT,
+		TRAINING_TRUST,
 		groupFrom
 	} from '$lib/content/training.js';
 	import { PAGES, trainingJsonLd } from '$lib/seo/site.js';
@@ -99,6 +108,20 @@
 		</ul>
 	</Section>
 
+	<Section wide class="pb-20">
+		<div
+			class="mx-auto flex max-w-4xl flex-col items-center gap-4 rounded-3xl bg-linear-to-br from-primary/18 via-primary/6 to-transparent p-6 text-center ring-1 ring-primary/35 sm:flex-row sm:p-8 sm:text-left"
+		>
+			<span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/20 text-primary">
+				<BadgeCheck class="size-6" aria-hidden="true" />
+			</span>
+			<div class="flex flex-col gap-1">
+				<h2 class="text-xl font-bold tracking-tight">{TRAINING_TRUST.title}</h2>
+				<p class="leading-relaxed text-foreground/70">{TRAINING_TRUST.body}</p>
+			</div>
+		</div>
+	</Section>
+
 	<Section wide class="pb-4">
 		<div
 			id="packages"
@@ -106,7 +129,7 @@
 		>
 			<h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Packages</h2>
 			<p class="text-lg leading-relaxed text-balance text-foreground/65">
-				Any package can add AI Rollout Support whenever you need it.
+				Any package can add a Support Block whenever you need more help.
 			</p>
 		</div>
 	</Section>
@@ -215,24 +238,43 @@
 	</Section>
 
 	<Section wide class="pb-24">
-		<GlassCard
-			id="formats"
-			class="grid scroll-mt-24 gap-10 p-6 sm:p-10 lg:grid-cols-2 lg:items-start lg:gap-16"
+		<div
+			id="support"
+			class="grid scroll-mt-24 gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-center lg:gap-16"
 		>
+			<div class="flex flex-col gap-3">
+				<span class="grid size-12 place-items-center rounded-2xl bg-primary/20 text-primary">
+					<LifeBuoy class="size-6" aria-hidden="true" />
+				</span>
+				<p class="pt-2 text-sm font-semibold text-primary">{TRAINING_SUPPORT.lead}</p>
+				<h2 class="text-3xl font-bold tracking-tight">{TRAINING_SUPPORT.title}</h2>
+				<p class="leading-relaxed text-foreground/65">{TRAINING_SUPPORT.body}</p>
+				<p class="text-sm text-foreground/55">{TRAINING_SUPPORT.terms}</p>
+			</div>
+			<ul class="grid gap-4 sm:grid-cols-3">
+				{#each TRAINING_SUPPORT.blocks as block (block.hours)}
+					<li>
+						<GlassCard class="h-full items-start gap-1 p-6">
+							<p class="text-sm font-semibold text-foreground/70">{block.hours} hours</p>
+							<p class="text-3xl font-bold tracking-tight">{block.price}</p>
+							{#if block.note}
+								<p class="text-xs font-semibold text-primary">{block.note}</p>
+							{/if}
+						</GlassCard>
+					</li>
+				{/each}
+			</ul>
+		</div>
+	</Section>
+
+	<Section wide class="pb-24">
+		<GlassCard id="formats" class="scroll-mt-24 gap-3 p-6 sm:p-10">
 			<div class="flex flex-col gap-3">
 				<span class="grid size-10 place-items-center rounded-xl bg-primary/15 text-primary">
 					<MapPin class="size-5" aria-hidden="true" />
 				</span>
 				<h2 class="pt-1 text-2xl font-bold tracking-tight">{TRAINING_FORMATS.title}</h2>
 				<p class="leading-relaxed text-foreground/65">{TRAINING_FORMATS.body}</p>
-			</div>
-			<div class="flex flex-col gap-3">
-				<span class="grid size-10 place-items-center rounded-xl bg-primary/15 text-primary">
-					<LifeBuoy class="size-5" aria-hidden="true" />
-				</span>
-				<h2 class="pt-1 text-2xl font-bold tracking-tight">{TRAINING_SUPPORT.title}</h2>
-				<p class="leading-relaxed text-foreground/65">{TRAINING_SUPPORT.body}</p>
-				<p class="text-2xl font-bold tracking-tight">{TRAINING_SUPPORT.price}</p>
 			</div>
 		</GlassCard>
 	</Section>

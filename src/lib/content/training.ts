@@ -44,6 +44,12 @@ export const TRAINING_INTRO = {
 	]
 };
 
+// Who does the teaching: the trust line shown right under the hero.
+export const TRAINING_TRUST = {
+	title: 'Always a seasoned engineer',
+	body: 'We’re not AI gurus. We’re working professionals who use AI every day in our own engineering work. Whichever package you choose, the person helping you is always a seasoned engineer with years of experience in the industry.'
+};
+
 export const TRAINING_STEPS: { title: string; body: string }[] = [
 	{ title: 'We talk', body: 'Tell us what eats your time, in your own words.' },
 	{
@@ -81,7 +87,7 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 			{
 				name: 'Ask an Engineer',
 				suits: 'You have a question about AI and want a straight answer.',
-				body: 'Bring any AI question to one of our engineers, on a call or by message. Your first 15 minutes are free, then it’s billed by the hour.',
+				body: 'Bring any AI question to one of our engineers, on a call or by message. Your first 15 minutes are free; after that, use a Support Block.',
 				price: 'First 15 minutes free'
 			}
 		]
@@ -134,7 +140,7 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 			],
 			price: 'From $4,200',
 			priceNote:
-				'The AI Walkthrough is free, and you get 5 hours of AI Rollout Support in the first month. Includes one Team Workshop for up to 10 people; more teams add workshops.'
+				'The AI Walkthrough is free, and the bundle comes with a 5-hour Support Block. Includes one Team Workshop for up to 10 people; more teams add workshops.'
 		},
 		note: 'Already have a website with us? Your walkthrough can include what your site could do with AI, like answering questions or taking bookings.'
 	},
@@ -186,15 +192,23 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 			],
 			price: 'Quoted',
 			priceNote:
-				'The briefing and one Team Enablement group come to $3,600. AI Implementation is quoted on top.'
+				'Comes with a 10-hour Support Block. The briefing and one Team Enablement group come to $3,600; AI Implementation is quoted on top.'
 		}
 	}
 ];
 
+// Preset blocks of help hours, sold on their own and included in the bundles. Prices only;
+// the hourly rate stays off the page.
 export const TRAINING_SUPPORT = {
-	title: 'AI Rollout Support',
-	body: 'Ask us anything about AI, get on a call to work out a good approach, or bring us whatever comes up as you put AI to work. Open to anyone, with or without a package.',
-	price: 'Billed by the hour'
+	title: 'Support Blocks',
+	lead: 'Just want general help?',
+	body: 'Need a hand with a rollout you’ve already started, or want a professional to answer your questions? Buy a block of hours and use it however you like: calls, questions, reviews of what you’ve built. Open to anyone, with or without a package.',
+	blocks: [
+		{ hours: 5, price: '$750' },
+		{ hours: 10, price: '$1,400', note: 'Save about 7%' },
+		{ hours: 20, price: '$2,600', note: 'Save about 13%' }
+	],
+	terms: 'Hours are good for 6 months from purchase.'
 };
 
 // Remote and in-person. In person costs the same as remote in the Memphis area; elsewhere,
