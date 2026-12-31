@@ -41,7 +41,6 @@ export type GraphLink = {
 	to: number;
 	/** Label drawn on the link. */
 	label?: string;
-	clip?: 'a' | 'b' | 'ab'; // end the line at a body's box edge, e.g. both ends between two cards
 };
 
 /** What to wire up: clusters, the links between them, and optional extras. */
@@ -222,8 +221,8 @@ type Edge = {
 	line: SVGLineElement;
 	label: SVGTextElement | null;
 	constraint: Matter.Constraint;
-	/** Which endpoint(s) to draw at the body's box edge (the hub) rather than its center. */
-	clip: 'a' | 'b' | 'ab' | null;
+	/** Which endpoint to draw at its body's box edge (the hub) rather than its center. */
+	clip: 'a' | 'b' | null;
 };
 
 /**
@@ -426,8 +425,7 @@ export class RelationGraph implements Actor {
 				width: this.cfg.hubWidth,
 				label: link.label,
 				labelSize: this.cfg.hubLabelSize,
-				labelOpacity: 1,
-				clip: link.clip
+				labelOpacity: 1
 			});
 		}
 
@@ -614,11 +612,7 @@ export class RelationGraph implements Actor {
 			let bx = e.b.position.x;
 			let by = e.b.position.y;
 			// Clip the hub endpoint to the card's box edge so the line stops at its border.
-			if (e.clip === 'ab') {
-				const [cax, cay] = this.clipToBox(e.a, bx, by);
-				[bx, by] = this.clipToBox(e.b, ax, ay);
-				[ax, ay] = [cax, cay];
-			} else if (e.clip === 'b') [bx, by] = this.clipToBox(e.b, ax, ay);
+			if (e.clip === 'b') [bx, by] = this.clipToBox(e.b, ax, ay);
 			else if (e.clip === 'a') [ax, ay] = this.clipToBox(e.a, bx, by);
 			e.line.setAttribute('x1', `${ax}`);
 			e.line.setAttribute('y1', `${ay}`);
@@ -774,7 +768,7 @@ export class RelationGraph implements Actor {
 			label?: string;
 			labelSize: number;
 			labelOpacity: number;
-			clip?: 'a' | 'b' | 'ab';
+			clip?: 'a' | 'b';
 		}
 	) {
 		const constraint = matter().Constraint.create({

@@ -112,8 +112,8 @@ pass through it. See `stepWarp` and the `warp()` setup.
 > The Constellation card is gone from the homepage. The same `RelationGraph` now pulls the four
 > service cards into a jagged line across the middle: each `GraphNode` can carry an `anchor`
 > (a per-node version of the `hubAnchor` damped spring, `nodeAnchorStiffness`/`nodeAnchorDamping`),
-> `+page.svelte` gives each card a zigzag slot and rebuilds the graph as cards arrive or leave,
-> and spine links with `clip: 'ab'` draw between card edges. The history below still explains the graph.
+> `+page.svelte` gives each card a zigzag slot and rebuilds the graph as cards arrive or leave.
+> The cards are deliberately unlinked, so no lines are drawn. The history below still explains the graph.
 
 When the Constellation card tosses in, `RelationGraph` (`relation-graph.ts`) turns the
 drifting glyphs into a node-link graph; it tears down when the card ejects (on `'ejecting'`,

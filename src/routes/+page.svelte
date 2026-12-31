@@ -81,8 +81,8 @@
 	// stay until the team arrives, and eject back out the bottom on the way up. Their
 	// `class` homes spread them out, so a fast scroll can't spawn two in one spot and
 	// reduced motion (no physics) still shows them un-stacked.
-	const SERVICES_IN = 0.3;
-	const SERVICE_STEP = 0.06;
+	const SERVICES_IN = 0.5;
+	const SERVICE_STEP = 0.03;
 	const serviceCard = (id: ServiceId, cls: string) => {
 		const s = serviceById(id);
 		return {
@@ -112,15 +112,12 @@
 	// actually showing up, not with the toss threshold.
 	const CARD_ARRIVAL_OFFSET = 0.02;
 
-	// The timeline waypoints, in scroll order: "The Void" (where the title glyphs begin
-	// drifting apart, an instant trigger with no arrival nudge), one per service, then the team.
+	// The timeline waypoints, evenly spaced down the rail: "The Void" (where the title
+	// glyphs begin drifting apart, an instant trigger with no arrival nudge), one marker
+	// for the services at the first card's arrival, then the team.
 	const timelinePoints = [
 		{ title: 'The Void', threshold: DRIFT_THRESHOLD },
-		...cardDefs.map((d) => ({
-			title: d.title,
-			threshold: d.threshold,
-			arrivalOffset: CARD_ARRIVAL_OFFSET
-		})),
+		{ title: 'What We Do', threshold: SERVICES_IN, arrivalOffset: CARD_ARRIVAL_OFFSET },
 		// Needs the nudge too: a card exits on a strict `progress > exitThreshold`
 		// (project-card.ts), so a seek landing exactly on it would leave the cards up.
 		{ title: 'Meet The Team', threshold: EXIT_THRESHOLD, arrivalOffset: CARD_ARRIVAL_OFFSET }
@@ -150,8 +147,8 @@
 	// --- The services line -------------------------------------------------------
 	// The RelationGraph pulls the cards on screen into a jagged line floating across the
 	// middle: each card springs toward its own zigzag slot (the graph's anchor pull, the
-	// same spring that pinned the old project card) and neighbours are linked so the line
-	// draws between them. Rebuilt as each card arrives or leaves.
+	// same spring that pinned the old project card). No links, so nothing is drawn between
+	// them. Rebuilt as each card arrives or leaves.
 	const graph = new RelationGraph({
 		repulsion: 0.12, // the slots space the cards; keep the fan-out from shoving them off
 		repulsionRadius: 40,
@@ -170,21 +167,12 @@
 			? { x: w * (0.2 + 0.6 * t), y: h * (up ? 0.39 : 0.61) }
 			: { x: w * (up ? 0.4 : 0.6), y: h * (0.18 + 0.64 * t) };
 	};
-	const slotGap = (w: number, h: number) => {
-		const a = slotFor(0)(w, h);
-		const b = slotFor(1)(w, h);
-		return Math.hypot(b.x - a.x, b.y - a.y);
-	};
-	graph.linkLengthFor = slotGap;
-	graph.linkStiffnessFor = () => 0.002; // the slots shape the line; the links only draw it
-
 	function rebuildServicesLine() {
 		graph.deactivate();
 		const live = cards.filter((c) => cardStates[c.title] === 'active' && c.actor.body);
 		if (live.length === 0) return;
 		graph.activate({
-			clusters: live.map((c) => ({ nodes: [{ body: c.actor.body!, anchor: slotFor(c.slot) }] })),
-			links: live.slice(1).map((_, i) => ({ from: i, to: i + 1, clip: 'ab' as const }))
+			clusters: live.map((c) => ({ nodes: [{ body: c.actor.body!, anchor: slotFor(c.slot) }] }))
 		});
 	}
 

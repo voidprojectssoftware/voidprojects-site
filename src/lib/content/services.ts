@@ -1,5 +1,5 @@
 // Copy for the services hub (/services), the AI Implementation and Software Modernization
-// pages, and the service cards that toss into the homepage hero. Prices come only from the
+// pages (the hub and homepage call modernization "Software Services"), and the service cards that toss into the homepage hero. Prices come only from the
 // published pricing on /websites and /training; anything else is quoted. No client is named.
 import { PRICING } from '$lib/content/websites.js';
 import { TRAINING_SUPPORT } from '$lib/content/training.js';
@@ -54,7 +54,7 @@ export const SERVICES: Service[] = [
 	{
 		id: 'modernization',
 		href: '/modernization',
-		title: 'Software Modernization',
+		title: 'Software Services',
 		short: 'Old business software, rebuilt without losing what works.',
 		body: 'Aging desktop and server software rebuilt on a modern stack, step by step, with every fault and security hole in the old system written up along the way.',
 		price: 'Quoted',
