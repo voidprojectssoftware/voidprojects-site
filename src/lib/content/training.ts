@@ -14,6 +14,7 @@ export interface TrainingPackage {
 export interface TrainingGroup {
 	id: 'individuals' | 'small-businesses' | 'enterprises'; // anchor on the page
 	title: string;
+	short: string; // one line under the title on the group picker
 	lead: string;
 	packages: TrainingPackage[];
 	note?: string;
@@ -50,7 +51,8 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 	{
 		id: 'individuals',
 		title: 'For individuals',
-		lead: 'For owners, freelancers, job seekers and professionals who want AI to help with their own day.',
+		short: 'One on one, around your own work',
+		lead: 'For anyone who wants AI to help with their every day: owners, freelancers, job seekers and professionals.',
 		packages: [
 			{
 				name: 'AI Kickstart',
@@ -72,6 +74,7 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 	{
 		id: 'small-businesses',
 		title: 'For small businesses',
+		short: 'Owners and teams up to about 20',
 		lead: 'For shops, salons, offices and service businesses, from a single owner to about 20 people.',
 		packages: [
 			{
@@ -102,6 +105,7 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 	{
 		id: 'enterprises',
 		title: 'For enterprises',
+		short: 'Leaders, departments and systems',
 		lead: 'For larger organizations that need AI used well and safely across teams.',
 		packages: [
 			{
@@ -149,3 +153,10 @@ export const TRAINING_CONTACT = {
 	message:
 		'I’m interested in AI training for (me / my team / my company): \n\nWhat I’d like help with: '
 };
+
+// "From $300": the lowest set price in a group, for the group picker.
+export function groupFrom(group: TrainingGroup): string | undefined {
+	const prices = group.packages.flatMap((p) => (p.usd === undefined ? [] : [p.usd]));
+	if (!prices.length) return undefined;
+	return `From $${Math.min(...prices).toLocaleString('en-US')}`;
+}

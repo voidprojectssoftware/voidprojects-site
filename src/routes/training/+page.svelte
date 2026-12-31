@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { Building2, LifeBuoy, MapPin, Store, User } from '@lucide/svelte';
 	import { SiteHeader } from '$lib/components/site-header/index.js';
 	import OrbitMark from '$lib/brand/OrbitMark.svelte';
@@ -14,13 +15,52 @@
 		TRAINING_HERO,
 		TRAINING_INTRO,
 		TRAINING_STEPS,
-		TRAINING_SUPPORT
+		TRAINING_SUPPORT,
+		groupFrom,
+		type TrainingGroup
 	} from '$lib/content/training.js';
 	import { PAGES, trainingJsonLd } from '$lib/seo/site.js';
 
 	const GROUP_ICONS = { individuals: User, 'small-businesses': Store, enterprises: Building2 };
 	const link = 'font-medium text-primary underline-offset-4 hover:underline';
 	let contactSent = $state(false);
+
+	type GroupId = TrainingGroup['id'];
+	const IDS = TRAINING_GROUPS.map((g) => g.id);
+	let selected = $state<GroupId>(IDS[0]);
+
+	function select(id: GroupId, focus = false) {
+		selected = id;
+		history.replaceState(history.state, '', `#${id}`);
+		if (focus) document.getElementById(`tab-${id}`)?.focus();
+	}
+
+	// Arrow keys, Home and End move between tabs, as the ARIA tabs pattern expects.
+	function onTabKey(e: KeyboardEvent, i: number) {
+		const n = IDS.length;
+		const next = {
+			ArrowRight: (i + 1) % n,
+			ArrowDown: (i + 1) % n,
+			ArrowLeft: (i - 1 + n) % n,
+			ArrowUp: (i - 1 + n) % n,
+			Home: 0,
+			End: n - 1
+		}[e.key];
+		if (next === undefined) return;
+		e.preventDefault();
+		select(IDS[next], true);
+	}
+
+	// A link to #small-businesses (or a JSON-LD offer url) opens on that tab.
+	onMount(() => {
+		const fromHash = () => {
+			const id = location.hash.slice(1) as GroupId;
+			if (IDS.includes(id)) selected = id;
+		};
+		fromHash();
+		addEventListener('hashchange', fromHash);
+		return () => removeEventListener('hashchange', fromHash);
+	});
 </script>
 
 <svelte:head>
@@ -31,8 +71,8 @@
 <SiteHeader />
 
 <main id="main-content" class="flex flex-col">
-	<!-- Order follows the visitor's questions: what is it, how does it go, which package
-	     is mine and what it costs, remote or in person, let's talk. -->
+	<!-- Order follows the visitor's questions: what is it, which package is mine and what
+	     it costs, how does it go, remote or in person, let's talk. -->
 	<Section
 		wide
 		class="relative isolate items-center overflow-x-clip pt-24 pb-24 text-center sm:pt-36 sm:pb-32"
@@ -62,17 +102,87 @@
 				>See the packages</a
 			>
 		</div>
-		<ul class="flex flex-wrap justify-center gap-2 pt-8 text-sm">
-			{#each TRAINING_GROUPS as g (g.id)}
-				<li>
-					<a
-						href="#{g.id}"
-						class="inline-flex items-center rounded-full bg-foreground/6 px-3.5 py-1.5 text-foreground/75 ring-1 ring-foreground/10 hover:text-foreground hover:ring-primary/40"
-						>{g.title}</a
+	</Section>
+
+	<Section wide class="pb-24">
+		<div
+			id="packages"
+			class="mx-auto flex max-w-2xl scroll-mt-24 flex-col items-center gap-3 pb-10 text-center"
+		>
+			<h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Who’s the training for?</h2>
+			<p class="text-lg leading-relaxed text-balance text-foreground/65">
+				Pick one to see its packages. Every package can add ongoing support once the training ends.
+			</p>
+		</div>
+		<!-- Tabs: every panel is in the prerendered HTML, so the hidden ones still read
+		     without script; the hash (#individuals and so on) picks one on load. -->
+		<div role="tablist" aria-label="Who the training is for" class="grid gap-4 md:grid-cols-3">
+			{#each TRAINING_GROUPS as g, i (g.id)}
+				{@const Icon = GROUP_ICONS[g.id]}
+				{@const from = groupFrom(g)}
+				{@const active = g.id === selected}
+				<button
+					type="button"
+					role="tab"
+					id="tab-{g.id}"
+					aria-selected={active}
+					aria-controls={g.id}
+					tabindex={active ? 0 : -1}
+					onclick={() => select(g.id)}
+					onkeydown={(e) => onTabKey(e, i)}
+					class="group flex items-start gap-4 rounded-3xl p-5 text-left ring-1 transition duration-300 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none sm:p-6 {active
+						? 'bg-primary/14 ring-primary/60'
+						: 'bg-foreground/4 ring-foreground/10 hover:-translate-y-0.5 hover:bg-primary/8 hover:ring-primary/35'}"
+				>
+					<span
+						class="grid size-12 shrink-0 place-items-center rounded-2xl transition-colors {active
+							? 'bg-primary text-white'
+							: 'bg-primary/15 text-primary'}"
 					>
-				</li>
+						<Icon class="size-6" aria-hidden="true" />
+					</span>
+					<span class="flex flex-col gap-1">
+						<span class="text-lg font-semibold">{g.title}</span>
+						<span class="text-sm leading-snug text-foreground/65">{g.short}</span>
+						{#if from}
+							<span class="pt-1 text-sm font-semibold text-primary">{from}</span>
+						{/if}
+					</span>
+				</button>
 			{/each}
-		</ul>
+		</div>
+		{#each TRAINING_GROUPS as group (group.id)}
+			<div
+				role="tabpanel"
+				id={group.id}
+				aria-labelledby="tab-{group.id}"
+				hidden={group.id !== selected}
+				class="scroll-mt-24 pt-10"
+			>
+				<p class="max-w-2xl pb-6 text-lg leading-relaxed text-foreground/70">{group.lead}</p>
+				<div class="grid gap-5 {group.packages.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}">
+					{#each group.packages as pkg (pkg.name)}
+						<GlassCard class="gap-3 p-6">
+							<h3 class="text-xl font-semibold">{pkg.name}</h3>
+							<p class="text-sm font-medium text-primary">{pkg.suits}</p>
+							<p class="text-sm leading-relaxed text-foreground/65">{pkg.body}</p>
+							<div class="mt-auto flex flex-col gap-1 border-t border-foreground/10 pt-4">
+								<p class="text-2xl font-bold tracking-tight">{pkg.price}</p>
+								{#if pkg.priceNote}
+									<p class="text-xs leading-relaxed text-foreground/55">{pkg.priceNote}</p>
+								{/if}
+							</div>
+						</GlassCard>
+					{/each}
+				</div>
+				{#if group.note}
+					<p class="pt-6 text-sm leading-relaxed text-foreground/65">
+						{group.note}
+						<a href="/websites" class={link}>About our websites</a>
+					</p>
+				{/if}
+			</div>
+		{/each}
 	</Section>
 
 	<Section wide class="pb-24">
@@ -105,52 +215,6 @@
 			</ol>
 		</div>
 	</Section>
-
-	<Section wide class="pb-12">
-		<div
-			id="packages"
-			class="mx-auto flex max-w-2xl scroll-mt-24 flex-col items-center gap-3 pb-4 text-center"
-		>
-			<h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Packages</h2>
-			<p class="text-lg leading-relaxed text-balance text-foreground/65">
-				Pick where you are. Every package can add ongoing support once the training ends.
-			</p>
-		</div>
-	</Section>
-
-	{#each TRAINING_GROUPS as group (group.id)}
-		{@const Icon = GROUP_ICONS[group.id]}
-		<Section wide class="pb-20">
-			<div id={group.id} class="flex scroll-mt-24 flex-col gap-3 pb-8">
-				<span class="grid size-12 place-items-center rounded-2xl bg-primary/20 text-primary">
-					<Icon class="size-6" aria-hidden="true" />
-				</span>
-				<h2 class="pt-2 text-3xl font-bold tracking-tight">{group.title}</h2>
-				<p class="max-w-2xl text-lg leading-relaxed text-foreground/65">{group.lead}</p>
-			</div>
-			<div class="grid gap-5 {group.packages.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}">
-				{#each group.packages as pkg (pkg.name)}
-					<GlassCard class="gap-3 p-6">
-						<h3 class="text-xl font-semibold">{pkg.name}</h3>
-						<p class="text-sm font-medium text-primary">{pkg.suits}</p>
-						<p class="text-sm leading-relaxed text-foreground/65">{pkg.body}</p>
-						<div class="mt-auto flex flex-col gap-1 border-t border-foreground/10 pt-4">
-							<p class="text-2xl font-bold tracking-tight">{pkg.price}</p>
-							{#if pkg.priceNote}
-								<p class="text-xs leading-relaxed text-foreground/55">{pkg.priceNote}</p>
-							{/if}
-						</div>
-					</GlassCard>
-				{/each}
-			</div>
-			{#if group.note}
-				<p class="pt-6 text-sm leading-relaxed text-foreground/65">
-					{group.note}
-					<a href="/websites" class={link}>About our websites</a>
-				</p>
-			{/if}
-		</Section>
-	{/each}
 
 	<Section wide class="pb-24">
 		<GlassCard
