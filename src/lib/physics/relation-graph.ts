@@ -7,7 +7,10 @@ import { readableUprightTorque } from './behaviors.js';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /** One graph node: a live body already in the shared world. */
-export type GraphNode = { body: Matter.Body };
+export type GraphNode = {
+	body: Matter.Body;
+	anchor?: (width: number, height: number) => { x: number; y: number }; // pulled here like the hub to its hubAnchor (nodeAnchorStiffness)
+};
 
 /**
  * A run of nodes that belong together (e.g. the letters of a word). Consecutive
@@ -38,6 +41,7 @@ export type GraphLink = {
 	to: number;
 	/** Label drawn on the link. */
 	label?: string;
+	clip?: 'a' | 'b' | 'ab'; // end the line at a body's box edge, e.g. both ends between two cards
 };
 
 /** What to wire up: clusters, the links between them, and optional extras. */
@@ -106,6 +110,8 @@ export type GraphConfig = {
 	hubAnchorStiffness: number;
 	/** Velocity retained each step by the pinned hub (below 1 damps the spring so it settles without bouncing). */
 	hubAnchorDamping: number;
+	nodeAnchorStiffness: number; // the same damped spring for nodes that carry their own `anchor`
+	nodeAnchorDamping: number;
 	/**
 	 * Per-step velocity damping (frictionAir) applied to member bodies while the
 	 * graph is live, so the soft body settles instead of ringing forever in zero-g.
@@ -182,6 +188,8 @@ export const GRAPH_DEFAULTS: GraphConfig = {
 	flowRange: 850, // distance over which the flow fades
 	hubAnchorStiffness: 0.008, // subtle pull to the anchor (left on desktop, bottom on mobile)
 	hubAnchorDamping: 0.82, // bleed the card's momentum so it glides in without bouncing
+	nodeAnchorStiffness: 0.008,
+	nodeAnchorDamping: 0.82,
 	memberFrictionAir: 0.02,
 	uprightStiffness: 0.0022, // slight pull keeping the chained letters readable (matches the GitHub button)
 	uprightSpinFriction: 0.99, // light while a letter is turning fast
@@ -214,8 +222,8 @@ type Edge = {
 	line: SVGLineElement;
 	label: SVGTextElement | null;
 	constraint: Matter.Constraint;
-	/** Which endpoint to draw at its body's box edge (the hub) rather than its center. */
-	clip: 'a' | 'b' | null;
+	/** Which endpoint(s) to draw at the body's box edge (the hub) rather than its center. */
+	clip: 'a' | 'b' | 'ab' | null;
 };
 
 /**
@@ -285,6 +293,7 @@ export class RelationGraph implements Actor {
 	private readonly edges: Edge[] = [];
 	/** The glyph member bodies, for the pairwise repulsion (the hub is excluded). */
 	private nodeBodies: Matter.Body[] = [];
+	private anchoredNodes: Required<GraphNode>[] = [];
 	/** The hub body (card), if any: the flow origin and the pinned anchor target. */
 	private hubBody: Matter.Body | null = null;
 	/** Member bodies whose frictionAir we bumped, with the value to restore. */
@@ -360,6 +369,7 @@ export class RelationGraph implements Actor {
 			for (const n of nodes) {
 				this.dampen(n.body);
 				this.nodeBodies.push(n.body);
+				if (n.anchor) this.anchoredNodes.push({ body: n.body, anchor: n.anchor });
 			}
 			this.pulseClusters.push(nodes.map((n) => n.body)); // for pulse routing
 
@@ -416,7 +426,8 @@ export class RelationGraph implements Actor {
 				width: this.cfg.hubWidth,
 				label: link.label,
 				labelSize: this.cfg.hubLabelSize,
-				labelOpacity: 1
+				labelOpacity: 1,
+				clip: link.clip
 			});
 		}
 
@@ -446,6 +457,7 @@ export class RelationGraph implements Actor {
 		for (const e of this.edges) this.stage?.removeConstraint(e.constraint);
 		this.edges.length = 0;
 		this.nodeBodies = [];
+		this.anchoredNodes = [];
 		this.hubBody = null;
 		this.pulseClusters = [];
 		this.pulsePath = null;
@@ -478,6 +490,18 @@ export class RelationGraph implements Actor {
 			matter().Body.setVelocity(this.hubBody, {
 				x: (this.hubBody.velocity.x + (a.x - this.hubBody.position.x) * k) * d,
 				y: (this.hubBody.velocity.y + (a.y - this.hubBody.position.y) * k) * d
+			});
+		}
+
+		// Nodes with their own anchor ride the same damped spring toward it.
+		for (const n of this.anchoredNodes) {
+			if (n.body === ctx.draggedBody) continue;
+			const a = n.anchor(ctx.width, ctx.height);
+			const k = this.cfg.nodeAnchorStiffness;
+			const d = this.cfg.nodeAnchorDamping;
+			matter().Body.setVelocity(n.body, {
+				x: (n.body.velocity.x + (a.x - n.body.position.x) * k) * d,
+				y: (n.body.velocity.y + (a.y - n.body.position.y) * k) * d
 			});
 		}
 
@@ -590,7 +614,11 @@ export class RelationGraph implements Actor {
 			let bx = e.b.position.x;
 			let by = e.b.position.y;
 			// Clip the hub endpoint to the card's box edge so the line stops at its border.
-			if (e.clip === 'b') [bx, by] = this.clipToBox(e.b, ax, ay);
+			if (e.clip === 'ab') {
+				const [cax, cay] = this.clipToBox(e.a, bx, by);
+				[bx, by] = this.clipToBox(e.b, ax, ay);
+				[ax, ay] = [cax, cay];
+			} else if (e.clip === 'b') [bx, by] = this.clipToBox(e.b, ax, ay);
 			else if (e.clip === 'a') [ax, ay] = this.clipToBox(e.a, bx, by);
 			e.line.setAttribute('x1', `${ax}`);
 			e.line.setAttribute('y1', `${ay}`);
@@ -746,7 +774,7 @@ export class RelationGraph implements Actor {
 			label?: string;
 			labelSize: number;
 			labelOpacity: number;
-			clip?: 'a' | 'b';
+			clip?: 'a' | 'b' | 'ab';
 		}
 	) {
 		const constraint = matter().Constraint.create({
