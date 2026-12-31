@@ -47,7 +47,8 @@ export const TRAINING_INTRO = {
 // Who does the teaching: the trust line shown right under the hero.
 export const TRAINING_TRUST = {
 	title: 'Always a seasoned engineer',
-	body: 'We’re not AI gurus. We’re working professionals who use AI every day in our own engineering work. Whichever package you choose, the person helping you is always a seasoned engineer with years of experience in the industry.'
+	emphasis: 'We’re not AI gurus.', // shown bold in the accent color, ahead of body
+	body: 'We’re working professionals who use AI every day in our own engineering work. Whichever package you choose, the person helping you is always a seasoned engineer with years of experience in the industry.'
 };
 
 export const TRAINING_STEPS: { title: string; body: string }[] = [

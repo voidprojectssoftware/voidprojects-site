@@ -117,7 +117,10 @@
 			</span>
 			<div class="flex flex-col gap-1">
 				<h2 class="text-xl font-bold tracking-tight">{TRAINING_TRUST.title}</h2>
-				<p class="leading-relaxed text-foreground/70">{TRAINING_TRUST.body}</p>
+				<p class="leading-relaxed text-foreground/70">
+					<strong class="font-bold text-primary">{TRAINING_TRUST.emphasis}</strong>
+					{TRAINING_TRUST.body}
+				</p>
 			</div>
 		</div>
 	</Section>
