@@ -207,6 +207,12 @@ export const TRAINING_SUPPORT = {
 		{ hours: 10, price: '$1,400', note: 'Save about 7%' },
 		{ hours: 20, price: '$2,600', note: 'Save about 13%' }
 	],
+	// Bigger or ongoing needs: no hourly rate shown, priced on request.
+	quote: {
+		label: 'More than 20 hours',
+		price: 'Quoted',
+		note: 'For bigger or ongoing needs. Ask for a quote'
+	},
 	terms: 'Hours are good for 6 months from purchase.'
 };
 

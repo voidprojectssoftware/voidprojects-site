@@ -254,7 +254,7 @@
 				<p class="leading-relaxed text-foreground/65">{TRAINING_SUPPORT.body}</p>
 				<p class="text-sm text-foreground/55">{TRAINING_SUPPORT.terms}</p>
 			</div>
-			<ul class="grid gap-4 sm:grid-cols-3">
+			<ul class="grid gap-4 sm:grid-cols-2">
 				{#each TRAINING_SUPPORT.blocks as block (block.hours)}
 					<li>
 						<GlassCard class="h-full items-start gap-1 p-6">
@@ -266,6 +266,15 @@
 						</GlassCard>
 					</li>
 				{/each}
+				<li>
+					<a href="#contact" class="block h-full rounded-4xl transition hover:-translate-y-1">
+						<GlassCard class="h-full items-start gap-1 p-6">
+							<p class="text-sm font-semibold text-foreground/70">{TRAINING_SUPPORT.quote.label}</p>
+							<p class="text-3xl font-bold tracking-tight">{TRAINING_SUPPORT.quote.price}</p>
+							<p class="text-xs font-semibold text-primary">{TRAINING_SUPPORT.quote.note}</p>
+						</GlassCard>
+					</a>
+				</li>
 			</ul>
 		</div>
 	</Section>
