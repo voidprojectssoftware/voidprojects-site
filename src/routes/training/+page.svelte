@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Building2, LifeBuoy, MapPin, Store, User } from '@lucide/svelte';
+	import { Building2, LifeBuoy, MapPin, ShieldCheck, Store, User } from '@lucide/svelte';
 	import { SiteHeader } from '$lib/components/site-header/index.js';
 	import OrbitMark from '$lib/brand/OrbitMark.svelte';
 	import { Section } from '$lib/components/voidprojects/section/index.js';
@@ -120,6 +120,14 @@
 				</span>
 				<h2 class="pt-2 text-3xl font-bold tracking-tight">{group.title}</h2>
 				<p class="max-w-2xl text-lg leading-relaxed text-foreground/65">{group.lead}</p>
+				{#if group.trust}
+					<p
+						class="mt-2 flex max-w-3xl items-start gap-3 rounded-2xl bg-primary/10 p-4 text-sm leading-relaxed text-foreground/80 ring-1 ring-primary/30"
+					>
+						<ShieldCheck class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+						<span>{group.trust}</span>
+					</p>
+				{/if}
 			</div>
 			<div class="grid gap-5 {group.packages.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}">
 				{#each group.packages as pkg (pkg.name)}
@@ -136,6 +144,36 @@
 					</GlassCard>
 				{/each}
 			</div>
+			{#if group.bundle}
+				{@const b = group.bundle}
+				<div
+					class="mt-5 grid gap-6 rounded-3xl bg-linear-to-br from-primary/18 via-primary/6 to-transparent p-6 ring-1 ring-primary/40 sm:p-8 lg:grid-cols-[1fr_2fr_auto] lg:items-center lg:gap-10"
+				>
+					<div class="flex flex-col gap-2">
+						<h3 class="text-2xl font-bold tracking-tight">{b.name}</h3>
+						<p class="text-sm leading-relaxed text-foreground/70">{b.body}</p>
+					</div>
+					<ol class="grid gap-3 sm:grid-cols-3">
+						{#each b.steps as step, i (step.name)}
+							<li
+								class="flex flex-col gap-1 rounded-2xl bg-background/40 p-4 ring-1 ring-foreground/10"
+							>
+								<span class="text-xs font-semibold text-primary">Step {i + 1}</span>
+								<span class="font-semibold">{step.name}</span>
+								<span class="text-xs leading-relaxed text-foreground/60">{step.body}</span>
+							</li>
+						{/each}
+					</ol>
+					<div class="flex flex-col gap-1 lg:text-right">
+						<p class="text-3xl font-bold tracking-tight whitespace-nowrap">{b.price}</p>
+						{#if b.priceNote}
+							<p class="max-w-56 text-xs leading-relaxed text-foreground/55 lg:ml-auto">
+								{b.priceNote}
+							</p>
+						{/if}
+					</div>
+				</div>
+			{/if}
 			{#if group.note}
 				<p class="pt-6 text-sm leading-relaxed text-foreground/65">
 					{group.note}

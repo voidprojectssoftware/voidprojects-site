@@ -11,12 +11,22 @@ export interface TrainingPackage {
 	priceNote?: string; // what the price covers or how it scales
 }
 
+export interface TrainingBundle {
+	name: string;
+	body: string;
+	steps: { name: string; body: string }[];
+	price: string;
+	priceNote?: string;
+}
+
 export interface TrainingGroup {
 	id: 'individuals' | 'small-businesses' | 'enterprises'; // anchor on the page
 	title: string;
 	short: string; // one line under the title on the group picker
 	lead: string;
 	packages: TrainingPackage[];
+	bundle?: TrainingBundle; // the group's packages sold together, in order
+	trust?: string; // why this group can trust who trains them, shown under the lead
 	note?: string;
 }
 
@@ -93,12 +103,29 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 			},
 			{
 				name: 'Build and Train',
-				suits: 'Businesses ready to put AI on one real process.',
-				body: 'We set up one AI workflow, like answering common customer questions, drafting quotes or booking reminders, then train the people who run it. Includes 30 days of follow-up.',
+				suits: 'Businesses ready to automate real work with AI.',
+				body: 'We take a manual workflow at your company, automate it with AI and train the people who run it. When we’re done, that work takes less time and effort. Includes 30 days of follow-up.',
 				price: 'From $3,000',
-				priceNote: 'Priced once we’ve seen the process.'
+				priceNote: 'Priced once we’ve seen the workflow.'
 			}
 		],
+		bundle: {
+			name: 'AI Rollout Bundle',
+			body: 'All three, in order, so AI takes hold across the company and keeps paying off.',
+			steps: [
+				{ name: 'AI Walkthrough', body: 'Start with the owner and find where AI fits first.' },
+				{
+					name: 'Team Workshop',
+					body: 'Bring one or more of your teams into AI on their own processes.'
+				},
+				{
+					name: 'Build and Train',
+					body: 'Build out automations with those teams and keep training to get the most from them.'
+				}
+			],
+			price: 'From $5,100',
+			priceNote: 'Includes one Team Workshop for up to 10 people. More teams add workshops.'
+		},
 		note: 'Already have a website with us? Your walkthrough can include what your site could do with AI, like answering questions or taking bookings.'
 	},
 	{
@@ -106,6 +133,8 @@ export const TRAINING_GROUPS: TrainingGroup[] = [
 		title: 'For enterprises',
 		short: 'Leaders, departments and systems',
 		lead: 'For larger organizations that need AI used well and safely across teams.',
+		trust:
+			'What works for a small business is very different from what works for a large enterprise. The engineer who trains your teams will always have worked inside enterprises, and most of our team comes from large enterprise backgrounds.',
 		packages: [
 			{
 				name: 'Leadership Briefing',
